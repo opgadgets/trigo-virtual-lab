@@ -152,7 +152,7 @@ TVL.start=()=>{
  $('#app').append(h('header',{cls:'top'},h('button',{cls:'home',onclick:()=>go(''),'aria-label':'হোম পাতা'},h('img',{cls:'logo',src:'img/logo.png',alt:''}),h('span',{},h('b',{},'Trigo Virtual Lab'),h('small',{},'কেমিস্ট্রি ও ফিজিক্সের বাংলা ল্যাব'))),h('span',{cls:'sp'}),dg,h('button',{cls:'hb',id:'roombtn',onclick:()=>TVL.room.dialog()},'অনলাইন ক্লাস'),h('button',{cls:'hb',id:'clsbtn',onclick:()=>TVL.classMode(true)},'ক্লাস মোড')),h('main',{id:'view',style:{flex:1,display:'flex',flexDirection:'column'}}));
  document.body.classList.toggle('en',TVL.cfg.dg!=='bn');addEventListener('hashchange',route);route();
  let ih=innerHeight;const rs=()=>{const L=TVL.cur;if(L&&innerHeight!==ih&&L.stage.clientWidth>=700)L.size();ih=innerHeight};addEventListener('resize',rs);document.addEventListener('fullscreenchange',()=>setTimeout(()=>TVL.cur&&TVL.cur.size(),80));
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:'){/* নতুন সংস্করণ এলে শুরুতেই একবার নিজে রিলোড হয়; ক্লাস বা কাজের মাঝে নয় */const had=!!navigator.serviceWorker.controller;let used=false;addEventListener('pointerdown',()=>{used=true},{once:true});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!used&&!TVL.room.role&&!document.querySelector('dialog[open]'))location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 };
 Object.assign(TVL,{$,h,N,NF,bd,F,FE,esc,G,shade,hexrgb,mixc,Panel,quiz,sol,toast,icon,go,route,sup});
 })();
