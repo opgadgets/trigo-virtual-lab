@@ -109,7 +109,7 @@ details[open]{padding-bottom:10px}
 .ptab button b{display:block;font-size:17px}
 .ptab button.on{outline:3px solid var(--navy)}
 /* class tools */
-.ctools{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;background:#12284ff2;color:#fff;border-radius:14px;padding:6px;display:flex;gap:4px;z-index:60;max-width:calc(100vw - 16px);overflow-x:auto;box-shadow:0 6px 22px #0005}
+.ctools{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;background:#12284ff2;color:#fff;border-radius:14px;padding:6px;display:flex;width:max-content;gap:4px;z-index:60;max-width:calc(100vw - 16px);overflow-x:auto;box-shadow:0 6px 22px #0005}
 .ctools button{flex:none;background:none;border:0;color:#fff;border-radius:9px;min-width:50px;min-height:50px;padding:4px 7px;font-size:12.5px;line-height:1.2;display:grid;place-items:center;gap:1px}
 .ctools button svg{width:22px;height:22px;display:block}
 .ctools button:hover{background:#ffffff1f}.ctools button.on{background:var(--gold);color:#241a00}
@@ -146,3 +146,12 @@ footer{padding:18px 16px;color:var(--mute);text-align:center;font-size:14.5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .below .row input[type=text],.panel input[type=text]{font:inherit;padding:8px 10px;border:1px solid #c5cfdd;border-radius:9px;background:#fff;color:var(--ink,#15233d);max-width:100%;min-height:40px}.below .row select{font:inherit;padding:6px 8px;border:1px solid #c5cfdd;border-radius:9px;background:#fff;min-height:40px}.below .row input:disabled{background:#fdf1d3;border-color:#e0a526}
+
+body.en .sol li:before{content:counter(s,decimal)}
+body.big .tog,body.big .btn{font-size:19px}
+body.viewer .panel :is(button,input,select){pointer-events:none}
+body.viewer .panel{opacity:.82}
+body.viewer .panel:before{content:"শিক্ষক চালাচ্ছেন। নিজে চালাতে ওপরের লাইভ বোতামে গিয়ে টিক তুলে দাও।";display:block;background:#fdf1d3;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:14.5px}
+.ctools [data-x]{position:sticky;right:-6px;background:#9c2f22;box-shadow:-8px 0 10px #12284f}
+.ctools [data-x]:hover{background:#b13a2b}
+@media(min-width:1000px) and (max-width:1400px){.ctools{gap:1px}.ctools button{min-width:44px;padding:4px 5px;font-size:12px}.ctools .sw{min-width:26px}}

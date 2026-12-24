@@ -14,7 +14,8 @@ function N(x,d){
   if(x==null||Number.isNaN(x))return '?'; if(!Number.isFinite(x))return '∞';
   if(d==null)d=2; if(Math.abs(x)<1e-300)return bd('0');
   const a=Math.abs(x);
-  if(a>=1e6||a<Math.pow(10,-d)*0.95&&a<0.01){let e=Math.floor(Math.log10(a)),m=x/Math.pow(10,e);m=+m.toFixed(2);if(Math.abs(m)>=10){m/=10;e++}return bd(String(m).replace('-','−'))+'×'+bd('10')+sup(e)}
+  if(d>=2&&a<1&&a>=.001)d=Math.max(d,2-Math.floor(Math.log10(a)+1e-9));
+  if(a>=1e6||d>=2&&a<.001||a<Math.pow(10,-d)*0.95&&a<0.01){let e=Math.floor(Math.log10(a)),m=x/Math.pow(10,e);m=+m.toFixed(2);if(Math.abs(m)>=10){m/=10;e++}return bd(String(m).replace('-','−'))+'×'+bd('10')+sup(e)}
   let s=x.toFixed(d); if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,''); if(s==='-0')s='0';
   return bd(s.replace('-','−'));
 }
@@ -25,7 +26,7 @@ const FE=s=>String(s).replace(/<->/g,'⇌').replace(/->/g,'→').split(' ').map(
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---------- DOM ---------- */
 function h(tag,at,...kids){const e=document.createElement(tag);for(const k in at||{}){const v=at[k];if(v==null||v===false)continue;if(k==='html')e.innerHTML=v;else if(k==='cls')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style'&&typeof v==='object')Object.assign(e.style,v);else e.setAttribute(k,v===true?'':v)}kids.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c))});return e}
-function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=h('div',{cls:'toast',role:'status'},t);document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=h('div',{cls:'toast',role:'status'},t);(document.querySelector('dialog[open]')||document.body).append(e);setTimeout(()=>e.remove(),2600)}
 /* ---------- আইকন ---------- */
 const I={flask:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9',beaker:'M5 4h13M7 4v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4M7 11h10M7 15h4',buret:'M10 2v12M14 2v12M10 14h4M12 14v3M9 15.5h6M12 19v2M5 21h14',flame:'M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 4 1-2 1-5 1-8z',cell:'M5 9v9h5V9M14 9v9h5V9M7.5 4v9M16.5 4v9M7.5 4h9',atom:'M12 12h.01M12 5c5 0 9 3 9 7s-4 7-9 7-9-3-9-7 4-7 9-7M7 3c4-1 8 3 10 9s1 10-2 9-8-4-9-9-2-8 1-9',mol:'M7 8a3 3 0 1 0 0-.01M17 7a2.5 2.5 0 1 0 0-.01M13 18a3 3 0 1 0 0-.01M9.5 9.5l3 5.5M10 7.5h4.5M16 9.5l-2 5.5',table:'M3 5h4v14H3zM7 9h10v10H7zM17 5h4v14h-4M3 12h18',gas:'M4 4h16v16H4zM8 8h.01M14 7h.01M11 12h.01M16 13h.01M8 16h.01M14 17h.01',rate:'M4 20V4M4 20h16M5 18c3-9 7-12 14-12',eq:'M4 9h15l-4-4M20 15H5l4 4',mole:'M4 20h16M6 20V9l3-4 3 4v11M14 20v-7h4v7',ph:'M5 4h14v16H5zM5 8h14M5 12h14M5 16h14',organic:'M12 3l7 4v8l-7 4-7-4V7zM12 7l4 2v4l-4 2',car:'M3 15v-3l3-5h9l4 5h2v3zM7 17a1.5 1.5 0 1 0 0-.01M17 17a1.5 1.5 0 1 0 0-.01',ball:'M3 20C6 8 12 4 20 14M20 14l-1-5M20 14l-5-2M5 20a2 2 0 1 0 0-.01',block:'M3 20h18L3 9zM9 9l5 2-2 5-5-2z',hit:'M7 13a4 4 0 1 0 0-.01M18 13a3 3 0 1 0 0-.01M12 4v4M9 5l1 3M15 5l-1 3',bars:'M5 20V9M10 20V4M15 20v-7M20 20V7M3 20h19',circuit:'M3 6h5M8 4v4M10 3v6M10 6h11v12h-6l-1-2-2 4-2-4-1 2H3V6',lens:'M12 3c3 5 3 13 0 18-3-5-3-13 0-18M2 8l10 0 9 6M2 12h20',prism:'M12 4l8 15H4zM2 12l7-1M15 11l7 3M15 12l6 5',wave:'M2 12c2-8 5-8 7 0s5 8 7 0 4-7 6-3',pend:'M4 3h16M12 3l5 13M18 18a2.5 2.5 0 1 0 0-.01',float:'M3 11h18v10H3zM8 7h7v8H8z',caliper:'M3 6h18v4H3zM5 10v8l3-4v-4M12 10v8l-3-4v-4M15 6v4M18 6v4',charge:'M7 12a4 4 0 1 0 0-.01M5.5 12h3M7 10.5v3M17 12a4 4 0 1 0 0-.01M15.5 12h3',coil:'M3 12h2c0-6 4-6 4 0s4 6 4 0 4-6 4 0h4M4 20h6v-4H4z',slit:'M7 3v6M7 11v2M7 15v6M12 6a8 8 0 0 1 0 12M16 4a12 12 0 0 1 0 16',light:'M3 5l6 6M9 11l-1-4M9 11L5 10M6 20h14v-4H6zM14 16v-5M14 11l-2 2M14 11l2 2',calc:'M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',spect:'M3 7h18v12H3zM7 11h5v4H7zM15 11h3M15 15h3',therm:'M10 4a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8',visc:'M8 3v8a4 4 0 0 0 8 0V3M8 6h0M7 14a3 3 0 0 0 2 6h6a3 3 0 0 0 2-6',tlc:'M7 3h10v18H7zM7 18h10M10 13h.01M12 9h.01M14 6h.01',plant:'M3 20V9l5 3V9l5 3V5h4v15zM16 5V3',search:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l6 6',scale:'M12 4v16M6 20h12M4 8h16M4 8l-2 6h5zM20 8l-2 6h5z',funnel:'M4 4h16l-6 8v8l-4-2v-6z'};
 const icon=(n,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||'#1d3a6e'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]||I.flask}"/></svg>`;
@@ -43,7 +44,7 @@ const G={f:1,
  /* গ্রাফ */
  graph(c,o){const {x,y,w,h:hh}=o,z=o.z||13,ml=44*G.f,mb=34*G.f,mt=20*G.f,mr=10;c.save();c.fillStyle='#ffffffee';G.rr(c,x,y,w,hh,8);c.fill();c.strokeStyle='#c8d3e2';c.lineWidth=1;c.stroke();
   let [x0,x1]=o.xr,[y0,y1]=o.yr;if(!(x1>x0))x1=x0+1;if(!(y1>y0))y1=y0+1;const X=v=>x+ml+(v-x0)/(x1-x0)*(w-ml-mr),Y=v=>y+hh-mb-(v-y0)/(y1-y0)*(hh-mb-mt);
-  const tk=(a,b,n)=>{const r=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p,s=(m<1.5?1:m<3.5?2:m<7.5?5:10)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)t.push(+v.toPrecision(12));return t};
+  const tk=(a,b,n)=>{const r=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p,s=(m<1.5?1:m<3.5?2:m<7.5?5:10)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)t.push(Math.abs(v)<s*1e-6?0:+v.toPrecision(12));return t};
   c.lineWidth=1;const dp=(a,b)=>{const r=Math.abs(b-a);return r>20?0:r>2?1:r>.2?2:r>.02?3:4};
   for(const v of tk(x0,x1,w>300?6:4)){G.L(c,[[X(v),y+mt],[X(v),y+hh-mb]],'#e6ecf4',1);G.T(c,N(v,dp(x0,x1)),X(v),y+hh-mb+10*G.f,z-1,{a:'center',c:'#56657f'})}
   for(const v of tk(y0,y1,hh>200?5:3)){G.L(c,[[x+ml,Y(v)],[x+w-mr,Y(v)]],'#e6ecf4',1);G.T(c,N(v,dp(y0,y1)),x+ml-5,Y(v),z-1,{a:'right',c:'#56657f'})}
@@ -104,7 +105,7 @@ function mount(lab,host){
  below.querySelectorAll('h3').forEach(e=>e.style.cssText='font-size:18px;color:var(--navy2);margin:4px 0 6px');
  if(!below.children.length)below.hidden=true;
  const c=cv.getContext('2d');api.canvas=cv;L.dv=dv;L.stage=stage;L.cv=cv;
- function size(){const w=stage.clientWidth||800;const cls=document.body.classList.contains('class');const ph=w<700;let hh=ph?Math.min(innerHeight*.5,w*(lab.ar||.86)):Math.min(innerHeight-(cls?110:190),w*.62);hh=Math.max(240,Math.round(hh));stage.style.height=hh+'px';const d=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(hh*d);api.W=ph?600:Math.max(780,Math.min(1000,w));const s=cv.width/api.W;api.H=Math.round(cv.height/s);L.s=s;G.f=ph?1.32:1;api.ph=ph;c.setTransform(s,0,0,s,0,0);L.dirty=true;dv.width=cv.width;dv.height=cv.height;TVL.pen&&TVL.pen.paint()}
+ function size(){const w=stage.clientWidth||800,vp=TVL.viewer()&&TVL.room.tv&&TVL.room.vp;if(vp){/* শিক্ষকের দাগ ঠিক জায়গায় বসাতে তাঁর পর্দার মাপেই আঁকা */const hh=Math.round(w*vp[1]/vp[0]);stage.style.height=hh+'px';const d=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(hh*d);api.W=vp[0];api.H=vp[1];L.s=cv.width/vp[0];G.f=vp[2]?1.32:w<700?1.25:1;api.ph=!!vp[2];c.setTransform(L.s,0,0,L.s,0,0);L.dirty=true;dv.width=cv.width;dv.height=cv.height;TVL.pen&&TVL.pen.paint();return}const cls=document.body.classList.contains('class');const ph=w<700;let hh=ph?Math.min(innerHeight*.5,w*(lab.ar||.86)):Math.min(innerHeight-(innerHeight<520?(cls?74:14):cls?110:190),w*.62);hh=Math.max(240,Math.round(hh));stage.style.height=hh+'px';const d=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(hh*d);api.W=ph?600:Math.max(780,Math.min(1000,w));const s=cv.width/api.W;api.H=Math.round(cv.height/s);L.s=s;G.f=ph?1.32:1;api.ph=ph;c.setTransform(s,0,0,s,0,0);L.dirty=true;dv.width=cv.width;dv.height=cv.height;TVL.pen&&TVL.pen.paint()}
  L.size=size;const ro=new ResizeObserver(()=>{if(L.alive&&stage.clientWidth!==L.lw){L.lw=stage.clientWidth;size()}});ro.observe(stage);L.lw=stage.clientWidth;size();L.ro=ro;
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*api.W,(e.clientY-r.top)/r.height*api.H]};
  if(lab.down){stage.style.touchAction='none';let id=null;cv.addEventListener('pointerdown',e=>{if(TVL.viewer())return;const p=pos(e);if(lab.down(p[0],p[1],S,api)!==false){id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}e.preventDefault()}api.touch()});cv.addEventListener('pointermove',e=>{const p=pos(e);if(id===e.pointerId){lab.move&&lab.move(p[0],p[1],S,api);api.touch()}else if(lab.hover){cv.style.cursor=lab.hover(p[0],p[1],S,api)||'default'}});const up=e=>{if(id===e.pointerId){id=null;const p=pos(e);lab.up&&lab.up(p[0],p[1],S,api);api.touch()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
@@ -120,36 +121,37 @@ TVL.add=l=>TVL.labs.push(l);
 /* ---------- রাউটার ও হোম ---------- */
 const LV=[['SSC','SSC'],['HSC','HSC'],['HON','Honours'],['TOOL','টুলস']];
 function home(host){
- const st={lv:store.get('lv','SSC'),sub:store.get('sub','all'),q:''};
+ const st={lv:store.get('lv','SSC'),sub:store.get('sub','all'),q:TVL._q||''},nd=s=>s.toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
  const hc=h('canvas',{'aria-label':'টেস্টটিউবে চাপলে বিক্রিয়া হয়'});
  const list=h('div'),tabs=h('div',{cls:'tabs',role:'tablist'}),sb=h('div',{cls:'row'});
- const inp=h('input',{type:'search',placeholder:'খুঁজুন: টাইট্রেশন, প্রাস, CMC, Kjeldahl…','aria-label':'ল্যাব খুঁজুন',oninput(){st.q=inp.value.trim().toLowerCase();ren()}});
+ const inp=h('input',{type:'search',placeholder:'খুঁজুন: টাইট্রেশন, প্রাস, CMC, Kjeldahl…','aria-label':'ল্যাব খুঁজুন',value:TVL._iq||'',oninput(){TVL._iq=inp.value;st.q=TVL._q=nd(inp.value.trim());ren()}});
  host.append(h('div',{cls:'homewrap'},h('section',{cls:'hero'},h('div',{},h('h1',{},'ল্যাবটা এখন তোমার হাতে'),h('p',{},'কেমিক্যাল মেশাও, অঙ্কের মান বসাও, আর চোখের সামনে ঘটতে দেখো। SSC, HSC আর কেমিস্ট্রি অনার্সের প্র্যাকটিক্যাল এক জায়গায়।'),h('div',{cls:'row',style:{marginTop:'14px'}},h('button',{cls:'btn p',onclick:()=>go('bench')},'ল্যাব টেবিলে যাও'),h('button',{cls:'btn',onclick:()=>TVL.room.dialog()},'অনলাইন ক্লাস'))),hc),tabs,h('div',{cls:'find'},inp,sb),list));
  TVL.hero&&TVL.hero(hc);
- LV.forEach(([k,t])=>tabs.append(h('button',{role:'tab','data-k':k,onclick(){st.lv=k;store.set('lv',k);ren()}},t)));
+ LV.forEach(([k,t])=>tabs.append(h('button',{role:'tab','data-k':k,onclick(){st.lv=k;store.set('lv',k);inp.value=TVL._iq=TVL._q=st.q='';ren()}},t)));
  [['all','সব'],['chem','কেমিস্ট্রি'],['phys','ফিজিক্স']].forEach(([k,t])=>sb.append(h('button',{cls:'btn s','data-k':k,onclick(){st.sub=k;store.set('sub',k);ren()}},t)));
  function ren(){
   tabs.childNodes.forEach(b=>{const on=!st.q&&b.dataset.k===st.lv;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});sb.childNodes.forEach(b=>b.classList.toggle('on',b.dataset.k===st.sub));
-  list.innerHTML='';const hay=l=>(l.title+' '+(l.desc||'')+' '+(l.tags||'')+' '+Object.values(l.ch||{}).join(' ')).toLowerCase();
-  const ls=TVL.labs.filter(l=>(st.sub==='all'||l.sub===st.sub||l.sub==='both')&&(st.q?st.q.split(/\s+/).every(w=>hay(l).includes(w)):l.lv.includes(st.lv)));
+  list.innerHTML='';const hay=l=>(l.title+' '+(l.desc||'')+' '+(l.tags||'')+' '+Object.values(l.ch||{}).join(' ')+' '+Object.values(l.g||{}).join(' '));
+  const ls=TVL.labs.filter(l=>(st.sub==='all'||l.sub===st.sub||l.sub==='both')&&(st.q?st.q.split(/\s+/).every(w=>nd(hay(l)).includes(w)):l.lv.includes(st.lv)));
   const gs=new Map();ls.forEach(l=>{const g=st.q?(l.sub==='phys'?'ফিজিক্স':'কেমিস্ট্রি'):(l.g&&l.g[st.lv])||(l.sub==='phys'?'ফিজিক্স':'কেমিস্ট্রি');if(!gs.has(g))gs.set(g,[]);gs.get(g).push(l)});
-  if(!ls.length)list.append(h('div',{cls:'box'},'এই নামে কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা ওপরের ট্যাব থেকে বেছে নিন।'));
+  if(!ls.length)list.append(h('div',{cls:'box'},st.sub==='all'?'এই নামে কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা ওপরের ট্যাব থেকে বেছে নিন।':`শুধু ${st.sub==='chem'?'কেমিস্ট্রিতে':'ফিজিক্সে'} খোঁজা হয়েছে, কিছু পাওয়া যায়নি। "সব" বেছে আবার দেখুন।`));
   gs.forEach((a,g)=>{list.append(h('section',{cls:'grp'},h('h2',{},bd(g),h('span',{},bd(a.length+'টি'))),h('div',{cls:'list'},a.map(l=>h('a',{href:'#/'+l.id},h('span',{cls:'ic',html:icon(l.ic)}),h('span',{},h('b',{},l.title),h('small',{},bd((l.ch&&l.ch[st.lv]?l.ch[st.lv]+' · ':'')+(l.desc||'')))))))))});
  }
  ren();host.append(h('footer',{},'Trigo Academy, ১ নং গেট, ক্যান্টনমেন্ট, কুমিল্লা'));
 }
 function go(id){location.hash='#/'+id}
 function route(){
- unmount();TVL.heroStop&&TVL.heroStop();const id=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('?')[0];const v=$('#view');v.innerHTML='';
- const lab=TVL.labs.find(l=>l.id===id);document.body.classList.toggle('inlab',!!lab);window.scrollTo(0,0);
+ unmount();TVL.heroStop&&TVL.heroStop();let id='';try{id=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('?')[0]}catch(e){}const v=$('#view');v.innerHTML='';
+ const lab=TVL.labs.find(l=>l.id===id);const wasHome=!document.body.classList.contains('inlab');if(wasHome&&TVL._r)TVL._sy=scrollY;TVL._r=1;document.body.classList.toggle('inlab',!!lab);window.scrollTo(0,0);
  TVL.pen&&TVL.pen.clear(true);
- if(lab){document.title=lab.title+' | Trigo Virtual Lab';mount(lab,v)}else{document.title='Trigo Virtual Lab';home(v)}
+ if(lab){document.title=lab.title+' | Trigo Virtual Lab';mount(lab,v);TVL.pen&&TVL.pen.arm()}else{document.title='Trigo Virtual Lab';home(v);if(!wasHome&&TVL._sy)window.scrollTo(0,TVL._sy)}
  $('#clsbtn').hidden=!lab;if(!lab&&document.body.classList.contains('class'))TVL.classMode(false);TVL.room&&TVL.room.nav(lab?lab.id:'');
 }
 TVL.start=()=>{
- const dg=h('button',{cls:'hb',title:'সংখ্যার ধরন','aria-label':'সংখ্যার ধরন বদলাও',onclick(){TVL.cfg.dg=TVL.cfg.dg==='bn'?'en':'bn';store.set('dg',TVL.cfg.dg);dg.textContent=TVL.cfg.dg==='bn'?'১২৩':'123';route()}},TVL.cfg.dg==='bn'?'১২৩':'123');
+ const dg=h('button',{cls:'hb',title:'সংখ্যার ধরন','aria-label':'সংখ্যার ধরন বদলাও',onclick(){TVL.cfg.dg=TVL.cfg.dg==='bn'?'en':'bn';store.set('dg',TVL.cfg.dg);dg.textContent=TVL.cfg.dg==='bn'?'১২৩':'123';document.body.classList.toggle('en',TVL.cfg.dg!=='bn');const L=TVL.cur,k=L&&{id:L.lab.id,S:JSON.parse(JSON.stringify(L.S)),st:TVL.pen.st,b:TVL.pen.board};route();if(k&&TVL.cur&&TVL.cur.lab.id===k.id){TVL.cur.load(k.S);TVL.pen.st=k.st;TVL.pen.board=k.b;TVL.pen.paint();TVL.room.nav(k.id)}}},TVL.cfg.dg==='bn'?'১২৩':'123');
  $('#app').append(h('header',{cls:'top'},h('button',{cls:'home',onclick:()=>go(''),'aria-label':'হোম পাতা'},h('img',{cls:'logo',src:'img/logo.png',alt:''}),h('span',{},h('b',{},'Trigo Virtual Lab'),h('small',{},'কেমিস্ট্রি ও ফিজিক্সের বাংলা ল্যাব'))),h('span',{cls:'sp'}),dg,h('button',{cls:'hb',id:'roombtn',onclick:()=>TVL.room.dialog()},'অনলাইন ক্লাস'),h('button',{cls:'hb',id:'clsbtn',onclick:()=>TVL.classMode(true)},'ক্লাস মোড')),h('main',{id:'view',style:{flex:1,display:'flex',flexDirection:'column'}}));
- addEventListener('hashchange',route);route();
+ document.body.classList.toggle('en',TVL.cfg.dg!=='bn');addEventListener('hashchange',route);route();
+ let ih=innerHeight;const rs=()=>{const L=TVL.cur;if(L&&innerHeight!==ih&&L.stage.clientWidth>=700)L.size();ih=innerHeight};addEventListener('resize',rs);document.addEventListener('fullscreenchange',()=>setTimeout(()=>TVL.cur&&TVL.cur.size(),80));
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 };
 Object.assign(TVL,{$,h,N,NF,bd,F,FE,esc,G,shade,hexrgb,mixc,Panel,quiz,sol,toast,icon,go,route,sup});
