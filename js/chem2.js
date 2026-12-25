@@ -3,61 +3,6 @@
 'use strict';
 const T=TVL,C=Chem,{G,N,NF,bd,F,FE,h,sol,toast,FO}=T;
 const rnd=(a,b)=>a+Math.random()*(b-a),INK='#12284f';
-/* ================= টাইট্রেশন ================= */
-/* a=ফ্লাস্কের পদার্থের মোল, k=ব্যুরেটের পদার্থের মোল */
-const TI={
- sasb:{n:'HCl + NaOH (তীব্র এসিড ও তীব্র ক্ষার)',f:'HCl',b:'NaOH',a:1,k:1,ind:['ph','mo','bt'],eq:'HCl + NaOH -> NaCl + H2O'},
- wasb:{n:'CH₃COOH + NaOH (দুর্বল এসিড ও তীব্র ক্ষার)',f:'CH3COOH',b:'NaOH',a:1,k:1,ind:['ph','mo','bt'],eq:'CH3COOH + NaOH -> CH3COONa + H2O'},
- sawb:{n:'NH₃ + HCl (দুর্বল ক্ষার ও তীব্র এসিড)',f:'NH3',b:'HCl',a:1,k:1,ind:['mo','mr','ph'],eq:'NH3 + HCl -> NH4Cl'},
- h2so4:{n:'H₂SO₄ + NaOH',f:'H2SO4',b:'NaOH',a:1,k:2,ind:['ph','mo'],eq:'H2SO4 + 2 NaOH -> Na2SO4 + 2 H2O'},
- na2co3:{n:'Na₂CO₃ + HCl (HCl প্রমাণকরণ)',f:'Na2CO3',b:'HCl',a:1,k:2,ind:['mo','ph'],eq:'Na2CO3 + 2 HCl -> 2 NaCl + CO2 + H2O'},
- oxna:{n:'H₂C₂O₄ + NaOH (NaOH প্রমাণকরণ)',f:'H2C2O4',b:'NaOH',a:1,k:2,ind:['ph','mo'],eq:'H2C2O4 + 2 NaOH -> Na2C2O4 + 2 H2O'},
- kmfe:{n:'Fe²⁺ + KMnO₄',f:'FeSO4',b:'KMnO4',a:5,k:1,rx:1,c0:[[225,238,222],.32],c1:[[244,226,190],.4],ov:[[214,120,190],.5],bc:[[120,18,130],.92],ie:'KMnO₄ নিজেই নির্দেশক: প্রথম স্থায়ী হালকা গোলাপি রং শেষ বিন্দু',eq:'2 KMnO4 + 10 FeSO4 + 8 H2SO4 -> K2SO4 + 2 MnSO4 + 5 Fe2(SO4)3 + 8 H2O',E:[.77,1.51,5]},
- kmox:{n:'অক্সালিক এসিড + KMnO₄ (৬০-৭০°C)',f:'H2C2O4',b:'KMnO4',a:5,k:2,rx:1,c0:[[232,241,249],.3],c1:[[232,241,249],.3],ov:[[214,120,190],.5],bc:[[120,18,130],.92],ie:'KMnO₄ নিজেই নির্দেশক: প্রথম স্থায়ী হালকা গোলাপি রং শেষ বিন্দু',eq:'2 KMnO4 + 5 H2C2O4 + 3 H2SO4 -> K2SO4 + 2 MnSO4 + 10 CO2 + 8 H2O',hot:1,E:[-.49,1.51,5]},
- crfe:{n:'Fe²⁺ + K₂Cr₂O₇ (ডাইফিনাইল অ্যামিন)',f:'FeSO4',b:'K2Cr2O7',a:6,k:1,rx:1,c0:[[225,238,222],.32],c1:[[96,160,110],.6],ov:[[92,44,140],.85],bc:[[255,125,20],.8],ie:'সবুজ থেকে বেগুনি-নীল হলে শেষ বিন্দু',eq:'K2Cr2O7 + 6 FeSO4 + 7 H2SO4 -> K2SO4 + Cr2(SO4)3 + 3 Fe2(SO4)3 + 7 H2O',E:[.77,1.33,6]},
- fe3:{n:'মোট Fe (SnCl₂ বিজারণের পর) + K₂Cr₂O₇',f:'FeSO4',b:'K2Cr2O7',a:6,k:1,rx:1,c0:[[225,238,222],.32],c1:[[96,160,110],.6],ov:[[92,44,140],.85],bc:[[255,125,20],.8],ie:'আগে SnCl₂ দিয়ে Fe³⁺ → Fe²⁺ করা হয়, বাড়তি SnCl₂ HgCl₂ দিয়ে সরানো হয়; Fe³⁺ = মোট Fe − Fe²⁺',eq:'K2Cr2O7 + 6 FeSO4 + 7 H2SO4 -> K2SO4 + Cr2(SO4)3 + 3 Fe2(SO4)3 + 7 H2O',E:[.77,1.33,6]},
- iod:{n:'I₂ + Na₂S₂O₃ (স্টার্চ)',f:'I2',b:'Na2S2O3',a:1,k:2,rx:1,c0:[[150,80,20],.85],c1:[[245,232,170],.35],ov:[[236,243,248],.25],bc:[[232,241,249],.3],starch:1,ie:'হালকা হলুদ হলে স্টার্চ দাও; গাঢ় নীল রং চলে গেলে শেষ বিন্দু',eq:'I2 + 2 Na2S2O3 -> 2 NaI + Na2S4O6'},
- edta:{n:'পানির খরতা + EDTA (EBT, pH 10)',f:'Ca²⁺/Mg²⁺',b:'EDTA',a:1,k:1,rx:1,c0:[[190,30,70],.7],c1:[[150,50,130],.7],ov:[[40,80,190],.75],bc:[[232,241,249],.3],ie:'মদ-লাল থেকে পরিষ্কার নীল হলে শেষ বিন্দু',eq:'',hard:1},
- agcl:{n:'Cl⁻ + AgNO₃ (মোর পদ্ধতি)',f:'NaCl',b:'AgNO3',a:1,k:1,rx:1,c0:[[250,240,130],.55],c1:[[250,246,200],.75],ov:[[205,110,70],.8],bc:[[232,241,249],.3],ie:'K₂CrO₄ নির্দেশকে প্রথম স্থায়ী ইট-লাল আভা (Ag₂CrO₄) শেষ বিন্দু',eq:'AgNO3 + NaCl -> AgCl + NaNO3',mil:1}};
-const veq=S=>{const t=TI[S.k];return S.cf*S.vf*t.k/(t.a*S.cb)};
-const tph=(S,V)=>{const t=TI[S.k],v={};const add=(f,n)=>C.SALT[f].split(' ').map(C.term).forEach(([s,c])=>v[s]=(v[s]||0)+n*c);add(t.f,S.cf*S.vf);add(t.b,S.cb*V);return C.pHof(v,S.vf+V)};
-const tpot=(S,V)=>{const [e1,e2,n]=TI[S.k].E,x=V/veq(S);if(x<=1e-6)return e1-.15;if(x<.9999)return Math.max(e1-.15,e1+.059*Math.log10(x/(1-x)));if(x<=1.0001)return(e1+n*e2)/(n+1);return e2+.059/n*Math.log10(x-1)};
-const tcol=S=>{const t=TI[S.k],V=S.v;if(!t.rx){const v={V:S.vf+V,sp:{},dry:{},ind:{[S.ind]:.064*(S.vf+V)},pH:tph(S,V)};return C.colour(v)}
- const x=V/veq(S);const L=(p,q,k)=>[p[0].map((z,i)=>z+(q[0][i]-z)*k),p[1]+(q[1]-p[1])*k];let r;
- if(t.starch){if(x>=1)r=t.ov;else if(S.st)r=[[24,28,84],.35+.6*Math.min(1,(1-x)*8)];else r=L(t.c0,t.c1,Math.min(1,x*1.02))}
- else if(x>=1.0005)r=t.ov;else r=L(t.c0,t.c1,Math.min(1,x));return{c:r[0],a:r[1],solids:t.mil&&V>.5?[{f:'AgCl',n:S.cb*V,col:'#f7f7f7'}]:[]}};
-const drip=(S,v)=>{S.v=Math.min(50,S.v+v);S.dr=.35};
-T.add({id:'titration',title:'টাইট্রেশন',desc:'ব্যুরেট খোলো, ফোঁটা ফোঁটা ঢালো, শেষ বিন্দু ধরো আর হিসাব মেলাও',sub:'chem',lv:['SSC','HSC','HON'],ic:'buret',tags:'titration acid base KMnO4 K2Cr2O7 EDTA iodometry hardness খরতা প্রশমন মোর Fe 317L ascorbic',
- g:{SSC:'মূল ল্যাব',HSC:'মূল ল্যাব',HON:'বিশ্লেষণী রসায়ন (117L, 317L)'},ch:{SSC:'অধ্যায় ৭, ৯',HSC:'২য় পত্র ৩'},
- init:()=>({k:'sasb',ind:'ph',cf:.1,vf:25,cb:.1,v:0,rate:0,sp:1,dr:0,hid:true,rd:[],show:false,st:false,ans:'',curve:true}),
- on(S,k){if(k==='k'){S.v=0;S.rate=0;S.rd=[];S.st=false;S.ans='';const t=TI[S.k];S.ind=t.ind?t.ind[0]:'';S.vf=S.k==='edta'?50:25;S.cb={kmfe:.02,kmox:.02,crfe:.0167,fe3:.0167,edta:.01}[S.k]||.1;S.cf={edta:.0032,iod:.05,kmox:.05,na2co3:.05,oxna:.05,h2so4:.05}[S.k]||.1}
-  if(['cf','cb','vf','ind'].includes(k)){if(k!=='ind'){S.rd=[];S.ans=''}S.v=0;S.rate=0;S.st=false}},
- ui(k,S,api){k.sel('k','কোন টাইট্রেশন',Object.entries(TI).map(e=>[e[0],e[1].n]));
-  const is=h('div');let lk='';const up=()=>{const t=TI[S.k],key=S.k+S.ind;if(key===lk)return;lk=key;is.innerHTML='';if(t.ind)is.append(h('div',{cls:'fld'},h('label',{},'নির্দেশক')),h('div',{cls:'row'},t.ind.map(i=>h('button',{cls:'btn s '+(S.ind===i?'on':''),onclick(){S.ind=i;api.touch('ind')}},C.IND[i][0]))));else is.append(h('div',{cls:'box'},bd(t.ie)))};up();k.node(is,up);
-  k.h('ব্যুরেট');k.btns([{t:'১ ফোঁটা',c:'s',f:s=>drip(s,.05)},{t:'১ mL',c:'s',f:s=>drip(s,1)},{t:s=>s.rate?'স্টপকক বন্ধ':'স্টপকক খোলো',c:'p s',f:s=>{s.rate=s.rate?0:s.sp}},{t:'স্টার্চ দাও',c:'g s',show:s=>s.k==='iod',f:s=>{s.st=true}}]);
-  k.num('sp','ঢালার গতি',.1,4,.1,'mL/s',{on:v=>{if(S.rate)S.rate=v}});
-  k.btns([{t:'রিডিং লেখো',c:'g',f:s=>{if(s.v<=0)return toast('আগে ব্যুরেট থেকে দ্রবণ ঢালো');s.rd.push(+(s.v+rnd(-.03,.03)).toFixed(2));if(s.rd.length>6)s.rd.shift();toast('রিডিং লেখা হয়েছে')}},{t:'আবার ভরো',f:s=>{s.v=0;s.rate=0;s.st=false}}]);
-  k.live(s=>`ব্যুরেটের রিডিং: <b>${NF(s.v,2)} mL</b>`+(!TI[s.k].rx&&s.show?`<br>pH: <b>${NF(tph(s,s.v),2)}</b>`:''));
-  k.live(s=>s.rd.length?`<table class="t"><tr><th>নং</th><th>আয়তন (mL)</th></tr>${s.rd.map((r,i)=>`<tr><td>${bd(i+1)}</td><td>${NF(r,2)}</td></tr>`).join('')}</table>`:'');
-  k.h('দ্রবণ');k.num('vf','ফ্লাস্কের আয়তন',5,50,1,'mL').num('cb','ব্যুরেটের ঘনমাত্রা',.005,1,.005,'M').tog('hid','ফ্লাস্কের ঘনমাত্রা অজানা রাখো').num('cf','ফ্লাস্কের ঘনমাত্রা',.001,1,.001,'M',{show:s=>!s.hid});
-  k.btns([{t:'নতুন অজানা নমুনা',c:'s',f:s=>{const t=TI[s.k];s.cf=+(s.cb*t.a/t.k*rnd(.6,1.6)*25/s.vf).toFixed(4);Object.assign(s,{v:0,rate:0,rd:[],hid:true,st:false,ans:''})}}]);k.tog('curve','লেখচিত্র দেখাও').tog('show','pH মিটার',{show:s=>!TI[s.k].rx})},
- steps(S){const t=TI[S.k];if(!S.rd.length)return'<p>শেষ বিন্দুতে পৌঁছে "রিডিং লেখো" চাপো। তাহলে এখানে হিসাব আসবে। কাছাকাছি তিনটা রিডিং নেওয়া ভালো।</p>';const m=S.rd.reduce((a,b)=>a+b,0)/S.rd.length;const Cx=t.a*S.cb*m/(t.k*S.vf);const ff=t.hard?'Ca²⁺ + Mg²⁺':F(t.f);const er=(m-veq(S))/veq(S)*100;
-  return sol([`গড় আয়তন, V = ${NF(m,2)} mL`,t.eq?`সমতা করা সমীকরণ: <span class="eq">${FE(t.eq)}</span>`:'Ca²⁺ ও Mg²⁺ EDTA-এর সাথে ১:১ মোলে যুক্ত হয়',`মোলের অনুপাত, ${ff} : ${F(t.b)} = ${bd(t.a)} : ${bd(t.k)}`,`${F(t.b)}-এর মোল = ${N(S.cb,4)} × ${NF(m,2)} ÷ ${bd(1000)} = ${N(S.cb*m/1000,6)} mol`,`${ff}-এর ঘনমাত্রা = (${bd(t.a)} × ${N(S.cb,4)} × ${NF(m,2)}) ÷ (${bd(t.k)} × ${N(S.vf,0)})`],`${ff}-এর ঘনমাত্রা = ${N(Cx,4)} M`+(t.hard?`<br>খরতা = ${N(Cx*1000*100.09,0)} mg/L (CaCO₃ হিসেবে)`:t.f==='FeSO4'?`<br>দ্রবণে Fe²⁺ = ${N(Cx*55.845,2)} g/L`:''))+(S.hid&&!S.ans?'':`<div class="box ${Math.abs(er)<1?'gn':'y'}">আসল ঘনমাত্রা ${N(S.cf,4)} M। ${Math.abs(er)<1?'চমৎকার, ভুল ১%-এর কম।':er>0?`শেষ বিন্দু পেরিয়ে গেছ, ${N(er,1)}% বেশি এসেছে।`:`শেষ বিন্দুর আগেই থেমেছ, ${N(-er,1)}% কম এসেছে।`}</div>`)},
- below(b){b.btns([{t:'আসল মান মিলিয়ে দেখো',c:'s',show:s=>s.rd.length>0,f:s=>{s.ans='1'}}])},
- theory:'<p>শেষ বিন্দুতে দুই পদার্থ ঠিক মোলের অনুপাতে বিক্রিয়া শেষ করে। নির্দেশকের রং বদলের pH সীমা লেখচিত্রের খাড়া অংশের ভেতরে থাকতে হয়। দুর্বল এসিডে মিথাইল অরেঞ্জ নিলে রং আগেই বদলে যায়, এটা নিজে চালিয়ে দেখো।</p><p>রিডিং নাও মেনিসকাসের নিচের তল বরাবর চোখ রেখে। শেষ বিন্দুর কাছে ফোঁটা ফোঁটা ঢালো।</p>',
- quiz:[['CH₃COOH ও NaOH টাইট্রেশনে কোন নির্দেশক ঠিক?','মিথাইল অরেঞ্জ','ফেনলফথ্যালিন','কোনোটাই নয়',1,'শেষ বিন্দুর pH প্রায় 8.7, যা ফেনলফথ্যালিনের সীমায় পড়ে।'],['KMnO₄ টাইট্রেশনে আলাদা নির্দেশক লাগে না কেন?','এটা বর্ণহীন','এটা নিজেই রঙিন','এটা এসিড',1,'এক ফোঁটা বেশি KMnO₄-ই গোলাপি রং দেয়।']],
- tick(S,dt){if(S.rate>0){S.v=Math.min(50,S.v+S.rate*dt);if(S.v>=50){S.rate=0;toast('ব্যুরেট খালি, আবার ভরো')}}if(S.dr>0)S.dr-=dt;return S.rate>0||S.dr>0},
- draw(c,W,H,S,api){const t=TI[S.k],ph=api.ph,yb=H*.8,x=ph?W*.24:W*.25,k=Math.min(1.15,H/560);G.room(c,W,H,H*.72);const fy=yb+H*.08,sc=k*1.02,by=fy-178*sc-8,bh=Math.min(by-14,H*.52);
-  G.stand(c,x-92*k,fy+4,fy-8,84*k,[by-bh*.72,by-bh*.32]);const bc=t.bc||[[232,241,249],.35];G.burette(c,x,by,bh,S.v/50,bc[0],bc[1],S.rate>0);
-  const z=tcol(S);if(t.hot)G.T(c,bd('65°C'),x+96*k,fy-40,14,{bg:'#fff3d6',c:'#8a4b00',w:700});
-  if(S.rate>0||S.dr>0){const p=(performance.now()/(S.rate>1.5?90:240))%1;G.drop(c,x,by+6+p*(fy-by-70*sc),3.2,G.rgba(bc[0],Math.max(.55,bc[1])))}
-  G.vessel(c,'cf',{x,y:fy,s:sc,V:Math.min(240,S.vf*1.4+S.v+20),c:z.c,a:z.a,solids:z.solids});G.T(c,t.hard?'খর পানি + বাফার':F(t.f),x,Math.min(H-12*G.f,fy+20*G.f),14,{a:'center',c:INK,w:600});G.T(c,F(t.b),x-16*k,by-bh+8,14,{c:INK,w:600,a:'right'});
-  if(S.show&&!t.rx)G.meter(c,x+86*k,fy-86,'pH মিটার',NF(tph(S,S.v),2),'',.9);
-  if(S.curve){const gx=ph?W*.45:W*.5,gw=W-gx-12,gh=Math.min(H*.62,340),ve=veq(S),mx=Math.max(10,Math.min(50,Math.ceil(ve*2/5)*5));
-   if(!t.rx||t.E){const f=t.rx?tpot:tph,pts=[];for(let i=0;i<=160;i++){const v=S.v*i/160;pts.push([v,f(S,v)])}if(S.v>ve)for(let j=-6;j<=6;j++)pts.push([ve+j*.02,f(S,ve+j*.02)]);pts.sort((a,b)=>a[0]-b[0]);const yr=t.rx?[t.E[0]-.2,t.E[1]+.1]:[0,14];G.graph(c,{x:gx,y:12,w:gw,h:gh,xr:[0,mx],yr,xl:'আয়তন (mL)',yl:t.rx?'বিভব (V)':'pH',s:[{p:pts.filter(q=>q[0]<=S.v+1e-9)}],mark:[S.v,f(S,S.v)]});
-    if(!t.rx){const a=C.IND[S.ind][1],r=[a[0][0],a[a.length-1][0]],Y=v=>12+gh-34*G.f-(v/14)*(gh-54*G.f);c.globalAlpha=.16;c.fillStyle=a[a.length-1][1]||'#e0257f';c.fillRect(gx+44*G.f,Y(r[1]),gw-44*G.f-10,Y(r[0])-Y(r[1]));c.globalAlpha=1;G.T(c,C.IND[S.ind][0]+'-এর সীমা',gx+gw-14,Y(r[1])-9*G.f,12,{a:'right',c:'#5b2a48'})}}
-   else{const s=t.ie.split(/[;:]/);s.forEach((q,i)=>G.T(c,bd(q.trim()),gx+8,34+i*30*G.f,ph?12.5:15,{c:INK,bg:'#ffffffd9'}))}}
-  G.T(c,NF(S.v,2)+' mL',W-16,H-34,22,{a:'right',w:700,c:INK,bg:'#fff'})}});
 /* ================= লবণ বিশ্লেষণ ================= */
 const SAN={CuSO4:['Cu^2+','SO4^2-'],'Pb(NO3)2':['Pb^2+','NO3^-'],ZnCl2:['Zn^2+','Cl^-'],FeCl3:['Fe^3+','Cl^-'],FeSO4:['Fe^2+','SO4^2-'],AlCl3:['Al^3+','Cl^-'],NH4Cl:['NH4^+','Cl^-'],CaCO3:['Ca^2+','CO3^2-'],NaBr:['Na^+','Br^-'],KI:['K^+','I^-'],CuCl2:['Cu^2+','Cl^-'],'(NH4)2SO4':['NH4^+','SO4^2-'],MgSO4:['Mg^2+','SO4^2-'],BaCl2:['Ba^2+','Cl^-'],NiSO4:['Ni^2+','SO4^2-'],CoCl2:['Co^2+','Cl^-'],ZnSO4:['Zn^2+','SO4^2-'],'Ca(NO3)2':['Ca^2+','NO3^-'],Na2CO3:['Na^+','CO3^2-'],KNO3:['K^+','NO3^-'],AgNO3:['Ag^+','NO3^-'],MnCl2:['Mn^2+','Cl^-'],SrCl2:['Sr^2+','Cl^-'],CuCO3:['Cu^2+','CO3^2-'],'Cd(NO3)2':['Cd^2+','NO3^-'],'Bi(NO3)3':['Bi^3+','NO3^-'],CrCl3:['Cr^3+','Cl^-'],Na2S:['Na^+','S^2-'],SnCl2:['Sn^2+','Cl^-']};
 const FLAME={'Na^+':['#ffc400','উজ্জ্বল সোনালি হলুদ','কোবাল্ট কাচে দেখা যায় না','#24408f'],'K^+':['#b98be8','হালকা বেগুনি (লাইলাক)','কোবাল্ট কাচে গোলাপি-বেগুনি','#c04fc0'],'Ca^2+':['#d9532a','ইটের মতো লাল','কোবাল্ট কাচে হালকা সবুজ','#6fae8a'],'Sr^2+':['#e0122f','টকটকে লাল (ক্রিমসন)','কোবাল্ট কাচে বেগুনি','#9a3fb0'],'Ba^2+':['#8bd04a','কাঁচা আপেলের মতো সবুজ','কোবাল্ট কাচে নীলাভ সবুজ','#3fa6a0'],'Cu^2+':['#1fc3a0','নীলাভ সবুজ','কোবাল্ট কাচে নীলাভ','#3f7fc0'],'Pb^2+':['#c9dbe8','ফ্যাকাশে নীলাভ সাদা','কোবাল্ট কাচে নীলাভ','#6f86c0']};
