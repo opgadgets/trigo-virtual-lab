@@ -70,9 +70,9 @@ const lay=(W,H,S,api)=>{const ph=!!api.ph,cam=!!api.cam,f=G.f,sm=H<540&&!ph;cons
  const L={ph,cam,sm,u,x,fy,by,tp,sy,bt,z0,pm,w:Math.max(9.5,14*u),top,crv,W,H,nk:fy-170*u,
   sx:x-228*u,px:x-126*u,py:fy+36*u,bx:x+152*u,ix:x+(ph?Math.min(252*u,W-x-30*u):Math.max(276*u,152*u+100)),Y:v=>z0+v*pm};
  const cx=x+(ph?104:108)*u,cw=Math.min(ph?W-8-cx:230*Math.max(1,u),W-8-cx);L.cx=cx;L.cw=cw;
- let r=Math.min(ph?92:sm?cl(H*.17,58,84):104*Math.max(.9,u),cw/2-2);if(cam&&ph||ph&&crv){r=84;L.lx=94;L.ly=top+r+12}else{L.lx=cx+(sm?r:cw/2);L.ly=top+r+(sm?4:14)}L.r=r;
- L.mx=sm?cx+2*r+14:6;L.gx=ph?352:sm?L.mx+186:cx+cw+14;L.gy=ph?top+8:12+(S.tip&&!cam?top-6:0);L.gw=W-L.gx-8;L.gh=ph?230:Math.min(H*(sm?.6:.5),320);
- L.bs=[];if(!cam&&!T.viewer()){const bh=ph?60:sm?36:44,add=(t,fn,p)=>{let X=cx,Y,w=cw;if(sm){X=cx+2*r+14;Y=top+8;w=Math.min(174,W-X-8)}else if(ph&&crv){Y=L.gy+L.gh+14}else Y=L.ly+r+44*f;L.bs.push({x:X,y:Y+L.bs.length*(bh+10),w,h:bh,t,f:fn,p})};
+ let r=Math.min(ph?(H<700?62:92):sm?cl(H*.17,58,84):104*Math.max(.9,u),cw/2-2);if(cam&&ph||ph&&crv){r=H<700?64:84;L.lx=94;L.ly=top+r+12}else{L.lx=cx+(sm?r:cw/2);L.ly=top+r+(sm?4:14)}L.r=r;
+ L.mx=sm?cx+2*r+14:6;L.gx=ph?352:sm?L.mx+186:cx+cw+14;L.gy=ph?top+8:12+(S.tip&&!cam?top-6:0);L.gw=W-L.gx-8;L.gh=ph?(H<700?170:230):Math.min(H*(sm?.6:.5),320);
+ L.bs=[];if(!cam&&!T.viewer()){const bh=ph?(H<700?48:60):sm?36:44,add=(t,fn,p)=>{let X=cx,Y,w=cw;if(sm){X=cx+2*r+14;Y=top+8;w=Math.min(174,W-X-8)}else if(ph&&crv){Y=L.gy+L.gh+14}else Y=L.ly+r+44*f;L.bs.push({x:X,y:Y+L.bs.length*(bh+10),w,h:bh,t,f:fn,p})};
   const n=stp(S);if(n===8)add('ফ্লাস্ক ধুয়ে আবার করো',s=>wash(s),1);else add('রিডিং লেখো',read,n===2||n===7);
   if(!S.va&&n<5)add('সব প্রস্তুত করে দাও',s=>{ready(s)});else if(n===6||n===7)add('ফ্লাস্ক নাড়ো',s=>{s.sa=1.4})}
  return L};
