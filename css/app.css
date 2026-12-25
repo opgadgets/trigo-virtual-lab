@@ -213,3 +213,5 @@ body.viewer .fset{display:none}
 @media(min-width:901px){.lab .title{flex-wrap:nowrap;align-items:center}.lab .title h1{white-space:nowrap}.lab .title>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lab .title .btn{flex:none}}
 @media(max-width:700px){.lab.tall .title{padding:6px 12px;gap:8px}.lab.tall .title>span{display:none}.lab.tall .title h1{font-size:18px}}@media(max-width:380px){header.top b{font-size:14px}}
 @media(max-width:700px){.lab.tall .title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* পাশ ফেরানো ফোন: পর্দা খাটো, তাই কিছু আটকে রাখা হয় না, প্যানেলে নামা যায় */
+@media(max-height:519px) and (max-width:900px){body:not(.full):not(.class) header.top{position:static}body:not(.full):not(.class) .lab .stagebox,body:not(.full):not(.class) .lab .main{position:static}}
