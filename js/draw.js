@@ -12,15 +12,22 @@ const V={
  vf:{n:'ভলিউমেট্রিক ফ্লাস্ক',cap:250,w:120,h:230,path(c){c.moveTo(-13,-230);c.lineTo(-10,-226);c.lineTo(-10,-112);c.bezierCurveTo(-14,-96,-58,-84,-56,-40);c.quadraticCurveTo(-54,0,-40,0);c.lineTo(40,0);c.quadraticCurveTo(54,0,56,-40);c.bezierCurveTo(58,-84,14,-96,10,-112);c.lineTo(10,-226);c.lineTo(13,-230)},hw:y=>y>112?10:y<40?50+y*.15:56*Math.cos((y-40)/72*1.32),top:170,marks:[],rim:[-13,13,-230]},
  ds:{n:'চায়না ডিশ',cap:60,w:120,h:44,path(c){c.moveTo(-60,-44);c.quadraticCurveTo(-46,0,-18,0);c.lineTo(18,0);c.quadraticCurveTo(46,0,60,-44)},hw:y=>18+Math.sqrt(y/44)*40,top:40,marks:[],rim:[-60,60,-44],op:1}};
 for(const k in V){const v=V[k],n=80,t=[0];const b=v.bot||0;for(let i=0;i<n;i++){const y=b+(v.top-b)*(i+.5)/n;const w=v.hw(y);t.push(t[i]+w*w)}v.tab=t.map(x=>x/t[n]);v.lev=f=>{f=Math.max(0,Math.min(1.12,f));if(f>=1)return v.top+(f-1)*40;let i=0;while(v.tab[i+1]<f)i++;const r=(f-v.tab[i])/(v.tab[i+1]-v.tab[i]||1);return b+(v.top-b)*(i+r)/n}}
+/* কাত পাত্রে তরল: পাত্রকে ছোট ছোট ঘনঘরে ভেঙে হিসাব */
+for(const k in V){const v=V[k],ny=36,nx=11,g=[];const b=v.bot||0;let ref=0;for(let i=0;i<ny;i++){const Y=b+(v.h-b)*(i+.5)/ny,R=Math.max(1,v.hw(Math.min(Y,v.h)));for(let j=0;j<nx;j++){const x=R*((j+.5)/nx*2-1),w=2*Math.sqrt(R*R-x*x)*R*2/nx;g.push([x,Y-v.h/2,w]);if(Y<=v.top)ref+=w}}v.gr=g.map(q=>[q[0],q[1],q[2]/ref*v.cap]);v.dl=(v.h-b)/ny*1.15}
+const under=(v,t,u)=>{const C=Math.cos(t),S=Math.sin(t),d=v.dl;let m=0;for(const q of v.gr){const z=(u-(q[1]*C-q[0]*S))/d+.5;m+=z>=1?q[2]:z<=0?0:z*q[2]}return m};
+/* এই কাতে কতটুকু তরল থেকে যাবে */
+const keep=(type,t)=>{const v=V[type],a=Math.abs(t);return under(v,a,v.h/2*Math.cos(a)-Math.abs(v.rim[1])*Math.sin(a))};
+/* তরলের তল পাত্রের মাঝখান থেকে কত ওপরে */
+const surf=(type,t,vol)=>{const v=V[type];let a=-v.h,b=v.h;for(let i=0;i<13;i++){const m=(a+b)/2;under(v,t,m)<vol?a=m:b=m}return(a+b)/2};
 const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
 /* পাত্র আঁকা: o={x,y,s,V,c:[rgb],a,solids,tilt,label,bub,cloud,boil} */
 function vessel(c,type,o){const v=V[type],s=o.s||1;c.save();c.translate(o.x,o.y);if(o.tilt){const ty=-v.h*s*.5;c.translate(0,ty);c.rotate(o.tilt);c.translate(0,-ty)}c.scale(s,s);
  if(v.foot){c.fillStyle='rgba(190,212,232,.75)';c.strokeStyle='#8fa9c2';c.lineWidth=1.5;c.beginPath();c.ellipse(0,-3,32,6,0,0,7);c.fill();c.stroke()}
  c.save();c.beginPath();v.path(c);c.closePath();if(v.op){c.fillStyle='#f4f4f1';c.fill()}else{c.fillStyle='rgba(225,238,249,.30)';c.fill()}c.clip();
- const L=o.V>0?v.lev(o.V/v.cap):0;
- if(L>0&&!v.op){const g=c.createLinearGradient(-60,0,60,0);const a=o.a==null?.35:o.a,k=o.c||[215,232,245];g.addColorStop(0,rgba(k.map(q=>q*.86),a));g.addColorStop(.25,rgba(k,a));g.addColorStop(.6,rgba(k.map(q=>q+(255-q)*.16),a));g.addColorStop(1,rgba(k.map(q=>q*.8),a));c.fillStyle=g;if(o.tilt){c.save();const ty=-v.h*.5;c.translate(0,-L);c.rotate(-o.tilt);c.fillRect(-300,0,600,400);c.restore()}else c.fillRect(-90,-L,180,L+4)}
+ const L=o.V>0?v.lev(o.V/v.cap):0,TU=o.tilt&&L>0?surf(type,o.tilt,o.V):0,flat=f=>{c.save();c.translate(0,-v.h*.5);c.rotate(-o.tilt);f();c.restore()};
+ if(L>0&&!v.op){const g=c.createLinearGradient(-60,0,60,0);const a=o.a==null?.35:o.a,k=o.c||[215,232,245];g.addColorStop(0,rgba(k.map(q=>q*.86),a));g.addColorStop(.25,rgba(k,a));g.addColorStop(.6,rgba(k.map(q=>q+(255-q)*.16),a));g.addColorStop(1,rgba(k.map(q=>q*.8),a));c.fillStyle=g;if(o.tilt)flat(()=>{c.fillRect(-300,-TU,600,600);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(-300,-TU,600,2.5)});else c.fillRect(-90,-L,180,L+4)}
  else if(L>0){c.fillStyle=rgba(o.c||[215,232,245],.7);c.fillRect(-90,-L,180,L)}
- if(o.cloud){c.globalAlpha=Math.min(.75,o.cloud.k);c.fillStyle=o.cloud.col;c.fillRect(-90,-L,180,L+4);c.globalAlpha=1}
+ if(o.cloud){c.globalAlpha=Math.min(.75,o.cloud.k);c.fillStyle=o.cloud.col;if(o.tilt)flat(()=>c.fillRect(-300,-TU,600,600));else c.fillRect(-90,-L,180,L+4);c.globalAlpha=1}
  /* কঠিন */
  if(o.solids&&o.solids.length){let y=v.bot||0;const tot=o.solids.reduce((q,z)=>q+z.n,0);for(const z of o.solids){const hh=type==='tt'?Math.min(46,9+Math.pow(z.n,.62)*9):Math.max(3,Math.min(36,3+Math.pow(z.n,.62)*3));if(z.metal){c.fillStyle=z.col;const cols=TVL.shade(z.col,-.3);const m=Math.min(9,2+Math.ceil(z.n/1.5));for(let i=0;i<m;i++){const w=v.hw(y+8)-8,px=((i*37)%100/100-.5)*2*Math.max(4,w-4),py=-(y+5+((i*13)%7));c.save();c.translate(px,py);c.rotate(i*1.3);c.fillStyle=i%2?z.col:cols;G.rr(c,-7,-3.5,14,7,2.5);c.fill();c.fillStyle='#ffffff66';c.fillRect(-5,-2.5,8,1.5);c.restore()}y+=6}else{c.fillStyle=z.col;c.beginPath();c.moveTo(-90,-y+2);const n=14;for(let i=0;i<=n;i++){const px=-70+140*i/n;c.lineTo(px,-(y+hh*(.82+.18*Math.sin(i*2.1+z.n%3))))}c.lineTo(90,-y+2);c.closePath();c.fill();c.fillStyle='rgba(0,0,0,.10)';for(let i=0;i<16;i++)c.fillRect(((i*53)%120)-60,-(y+((i*29)%100)/100*hh*.8),2.2,1.6);y+=hh*.8}}}
  if(o.mirror){const g=c.createLinearGradient(-60,0,60,0);g.addColorStop(0,'#8f979f');g.addColorStop(.3,'#f7f9fb');g.addColorStop(.55,'#aab1b8');g.addColorStop(.8,'#eef1f4');g.addColorStop(1,'#80878e');c.globalAlpha=o.mirror;c.fillStyle=g;c.fillRect(-90,-L-6,180,L+10);c.globalAlpha=1}
@@ -42,5 +49,5 @@ function bottle(c,x,y,s,col,lab,tilt){c.save();c.translate(x,y);if(tilt)c.rotate
 /* বুদবুদ ও ধোঁয়া (শুধু দেখার জন্য) */
 function fizz(fx,key,rate,top,dt){const a=fx[key]||(fx[key]=[]);let n=rate*dt;while(n>0&&a.length<70){if(Math.random()<n)a.push({x:Math.random()*2-1,y:2+Math.random()*5,r:1+Math.random()*2.6});n--}for(const b of a){b.y+=dt*(45+b.r*22);b.x+=(Math.random()-.5)*dt*1.4;b.x=Math.max(-1,Math.min(1,b.x))}fx[key]=a.filter(b=>b.y<top);return fx[key]}
 function smoke(c,fx,key,x,y,col,rate,dt,al){const a=fx[key]||(fx[key]=[]);if(Math.random()<rate*dt&&a.length<60)a.push({x:x+(Math.random()-.5)*22,y,r:7+Math.random()*6,t:0});for(const p of a){p.t+=dt;p.y-=dt*34;p.x+=Math.sin(p.t*2+p.r)*dt*12;p.r+=dt*9;c.globalAlpha=Math.max(0,(al||.42)*(1-p.t/2.8));c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fillStyle=col;c.fill()}c.globalAlpha=1;fx[key]=a.filter(p=>p.t<2.8)}
-Object.assign(G,{V,vessel,burner,tripod,stand,burette,drop,meter,bottle,fizz,smoke,rgba});
+Object.assign(G,{keep,surf,V,vessel,burner,tripod,stand,burette,drop,meter,bottle,fizz,smoke,rgba});
 })();
