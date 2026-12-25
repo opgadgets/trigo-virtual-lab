@@ -38,7 +38,7 @@ const sess={get(){try{return JSON.parse(sessionStorage.getItem('tvl:room'))}catc
 const until=(f,ms)=>new Promise(r=>{const t=Date.now(),i=setInterval(()=>{if(f()||Date.now()-t>ms){clearInterval(i);r(!!f())}},60)});
 /* বাইরে থেকে আসা ডেটায় শুধু নির্দোষ ট্যাগ রাখা হয় */
 const clean=(v,d)=>{d=d||0;if(d>12)return null;if(typeof v==='string')return v.replace(/<(?!\/?(?:b|br|sub|sup|p|small|span)(?: class="[\w ]*")?>)/g,'&lt;');if(Array.isArray(v))return v.map(x=>clean(x,d+1));if(v&&typeof v==='object'){const o={};for(const k in v)if(!/[<>"]|__proto__/.test(k))o[k]=clean(v[k],d+1);return o}return v};
-const vpt=()=>{const a=T.cur&&T.cur.api;return a?[Math.round(a.W),Math.round(a.H),a.ph?1:0]:null};
+const vpt=()=>{const a=T.cur&&T.cur.api;return a?[Math.round(a.W),Math.round(a.H),a.ph?1:0,a.cam?1:0]:null};
 const snap=()=>{const L=T.cur;return L?{lab:L.lab.id,S:JSON.parse(JSON.stringify(L.S)),vp:vpt()}:{lab:'',S:null}};
 const R=T.room={role:'',code:'',follow:true,ch:null,con:[],ppl:{},names:{},last:0,q:null,vp:null,tv:0,ls:0,kv:1,mk:0,seen:0,iv:0,_lz:0,
  send(m){if(R.ch)R.ch.send(m)},
@@ -61,7 +61,7 @@ const R=T.room={role:'',code:'',follow:true,ch:null,con:[],ppl:{},names:{},last:
  live(){return Date.now()-R.seen<25000},
  end(t){R.leave(1);toast(t)},
  recv(m){if(!m||typeof m!=='object')return;if(m.t==='x'){if(R.role==='student')R.end('শিক্ষক ক্লাস শেষ করেছেন');return}if(m.t==='b'){if(R.role==='student'&&R.follow&&(m.v!==R.mk||(T.cur?T.cur.lab.id:'')!==m.lab))R.send({t:'r'});return}if(!R.follow)return;m=clean(m);
-  const nav=id=>{id=String(id||'');if(id&&!T.labs.some(l=>l.id===id))return false;if((T.cur?T.cur.lab.id:'')!==id){history.replaceState(null,'','#/'+id);T.route()}return true},view=tv=>{const a=m.vp,ok=Array.isArray(a)&&a[0]>=400&&a[0]<=2000&&a[1]>=150&&a[1]<=2400?[+a[0],+a[1],a[2]?1:0]:R.vp,ch=String(ok)!==String(R.vp);R.vp=ok;if(tv==null)tv=R.tv;if(tv!==R.tv||(ch&&tv)){R.tv=tv;T.cur&&T.cur.size()}},st=(lab,S)=>{lab=String(lab||'');if(!lab||!S||typeof S!=='object'||Array.isArray(S)||!nav(lab)||!T.cur)return;T.cur.load(S);view()},ink=()=>{pen.lv=null;pen.st=Array.isArray(m.st)?m.st:[];pen.board=!!m.b;R.mk=m.v;view(pen.board?0:pen.st.length?1:R.tv);pen.paint()};
+  const nav=id=>{id=String(id||'');if(id&&!T.labs.some(l=>l.id===id))return false;if((T.cur?T.cur.lab.id:'')!==id){history.replaceState(null,'','#/'+id);T.route()}return true},view=tv=>{const a=m.vp,ok=Array.isArray(a)&&a[0]>=400&&a[0]<=2000&&a[1]>=150&&a[1]<=2400?[+a[0],+a[1],a[2]?1:0,a[3]?1:0]:R.vp,ch=String(ok)!==String(R.vp);R.vp=ok;if(tv==null)tv=R.tv;if(tv!==R.tv||(ch&&tv)){R.tv=tv;T.cur&&T.cur.size()}},st=(lab,S)=>{lab=String(lab||'');if(!lab||!S||typeof S!=='object'||Array.isArray(S)||!nav(lab)||!T.cur)return;T.cur.load(S);view()},ink=()=>{pen.lv=null;pen.st=Array.isArray(m.st)?m.st:[];pen.board=!!m.b;R.mk=m.v;view(pen.board?0:pen.st.length?1:R.tv);pen.paint()};
   if(m.t==='n'){nav(m.id);st(m.id,m.S)}else if(m.t==='i'){pen.lv=m.s;if(!pen.board)view(1);pen.paint()}else if(m.t==='s')st(m.lab,m.S);else if(m.t==='k')ink();else if(m.t==='l'){view(1);T.remoteLaser(m.p)}else if(m.t==='f'){nav(m.lab);st(m.lab,m.S);ink()}},
  hand(){R.send({t:'h'})},resync(){R.send({t:'r'})},
  leave(q){const ch=R.ch;clearInterval(R.iv);clearTimeout(R.q);sess.set(null);if(ch){if(!q)ch.send({t:'x'});setTimeout(()=>ch.close(),q?0:700)}const was=R.role;R.role='';R.vp=null;R.tv=0;R.ch=null;R.con=[];R.ppl={};R.names={};R.code='';document.body.classList.remove('viewer');if(was==='student'){pen.clear(true);T.cur&&T.cur.size()}btn()},
