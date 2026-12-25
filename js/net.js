@@ -25,11 +25,16 @@ class Link{
 T.Channel=class{
  constructor(code,me,onmsg,onup){this.me=me;this.links=[];this.n=0;this.sid=Math.random().toString(36).slice(2,10);this.seen=new Map();this.q=Promise.resolve();this.rq=Promise.resolve();
   this.ready=(async()=>{const raw=await crypto.subtle.importKey('raw',E8.encode('trigo-virtual-lab:'+code),'PBKDF2',false,['deriveBits']),bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E8.encode('tvl-room-1'),iterations:60000},raw,384));this.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);const base='tvl1/'+[...bits.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join('');this.out=base+'/'+me;const inn=base+'/'+(me==='t'?'s':'t');if(this.dead)return;
-   const got=d=>{this.rq=this.rq.then(async()=>{let m;try{m=JSON.parse(D8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},this.key,d.slice(12))))}catch(e){return}if(!m||typeof m.i!=='string'||typeof m.n!=='number')return;if(m.n<=(this.seen.get(m.i)||0))return;if(this.seen.size>500)this.seen.clear();this.seen.set(m.i,m.n);try{onmsg(m.m,m.i)}catch(e){console.error(e)}})};
+   const got=d=>{this.rq=this.rq.then(async()=>{let m;try{const b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},this.key,d.slice(12)));if(b[0]===1){/* ছবি: ১ বাইট চিহ্ন, ২ বাইট মাপ, JSON, তারপর JPEG */const n=(b[1]<<8)|b[2];m=JSON.parse(D8.decode(b.subarray(3,3+n)));if(m&&m.m&&typeof m.m==='object')m.m.d=b.slice(3+n)}else m=JSON.parse(D8.decode(b))}catch(e){return}if(!m||typeof m.i!=='string'||typeof m.n!=='number')return;if(m.n<=(this.seen.get(m.i)||0))return;if(this.seen.size>500)this.seen.clear();this.seen.set(m.i,m.n);try{onmsg(m.m,m.i)}catch(e){console.error(e)}})};
    T.brokers.forEach(u=>this.links.push(new Link(u,inn,got,()=>onup&&onup(this.up()))))})()}
  up(){return this.links.some(l=>l.up)}
  busy(){return this.links.length>0&&this.links.every(l=>!l.up||l.ws.bufferedAmount>65536)}
  send(m){const j=JSON.stringify({i:this.sid,n:++this.n,m});this.q=this.q.then(async()=>{if(this.dead)return;await this.ready;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,E8.encode(j))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);this.links.forEach(l=>l.pub(this.out,o))}).catch(()=>{});return this.q}
+ /* কোন সার্ভার চালু */
+ ups(){return this.links.map(l=>l.up?1:0)}
+ vbusy(){return !this.links.some(l=>l.up&&l.ws.bufferedAmount<24000)}
+ /* ক্যামেরার ছবি: k = কোন সার্ভার দিয়ে যাবে, -1 মানে দুটোই। আলাদা ক্রমিক, তাই ল্যাবের বার্তার আগে-পরে হলেও সমস্যা নেই */
+ sendv(m,bin,k){this.vn=(this.vn||0)+1;const j=E8.encode(JSON.stringify({i:this.sid+'v',n:this.vn,m})),b=new Uint8Array(3+j.length+bin.length);b[0]=1;b[1]=j.length>>8;b[2]=j.length&255;b.set(j,3);b.set(bin,3+j.length);return(async()=>{await this.ready;if(this.dead)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,b)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);this.links.forEach((l,i)=>{if(k<0||i===k)l.pub(this.out,o)})})().catch(()=>{})}
  close(){this.dead=true;this.links.forEach(l=>l.close())}
 };
 })();
