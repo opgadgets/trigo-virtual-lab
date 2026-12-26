@@ -67,7 +67,7 @@ const tip=(S,n)=>{const t=TI[S.k],b=S.lb||lbF(t),il=iln(S),vn=t.vn||'ফ্ল�
  S.sp===1?'দ্রবণ বাইরে পড়ে গেছে। ফ্লাস্ক ধুয়ে আবার শুরু করো':S.sp===2?'ব্যুরেট মাঝপথে শেষ। ধুয়ে, ব্যুরেট ভরে আবার শুরু করো':S.sp===3?'ফোঁটার হিসাব আর ঠিক নেই। ধুয়ে আবার শুরু করো':'নমুনা দেওয়ার আগেই দ্রবণ পড়ে গেছে। ধুয়ে আবার শুরু করো'];if(t.ds||S.k==='iod'){/* রং চলে গেলে শেষ বিন্দু */if(n===6)return S.op>=6?'ফ্লাস্ক ধরে ডানে-বাঁয়ে নাড়ো। রং ফিকে হয়ে এলে ফোঁটা কমাও':S.va?'রং ফিকে হয়ে এলে এক ফোঁটা করে দাও, প্রতিবার নাড়ো':Z[6];if(n===7)return S.op>=6?'রং চলে গেছে, এখনই স্টপকক বন্ধ করো':'রং চলে গেছে, এটাই শেষ বিন্দু। চূড়ান্ত রিডিং লেখো'}if(t.ck){/* রঙের বদলে ঘোলা থেকে পরিষ্কার */if(n===6)return S.op>=6?'ফ্লাস্ক ধরে ভালো করে ঝাঁকাও, ঘোলা ভাব দেখো':S.va?'ঘোলা কমে এলে এক ফোঁটা করে দাও, প্রতিবার ঝাঁকাও':Z[6];if(n===7)return S.op>=6?'পরিষ্কার হয়ে গেছে, স্টপকক বন্ধ করো':'ঘোলা ভাব আর নেই, এটাই শেষ বিন্দু। চূড়ান্ত রিডিং লেখো'}return Z[n]};
 /* ---------- কোথায় কী আছে ---------- */
 const lay=(W,H,S,api)=>{const ph=!!api.ph,cam=!!api.cam,f=G.f,sm=H<540&&!ph;const u=cl(H/(ph?830:sm?760:870),sm?.52:.62,ph?1.1:1.3),top=cam?(ph?64:20):S.tip?(ph?54*f:40):10,t=TI[S.k],crv=S.curve&&(t.hg?!ph||!!t.add:!t.rx||!!t.E);
- const x=ph?300:cam?W*.5:crv?Math.max(285*u+6,W*.3):W*.44,fy=H-(cam?(ph?150:60):Math.max(sm?44:58,ph?84:66*u));
+ const x=ph?300:cam?W*.5:crv?Math.max(285*u+6,W*.3):W*.44,fy=H-(cam?(ph?H*.285:H*.2):Math.max(sm?44:58,ph?84:66*u));
  const by=fy-(sm?186:204)*u,tp=top+(sm?46:cam?70:84)*u,sy=by-38*u,bt=by-64*u,z0=tp+24*u,pm=(bt-8*u-z0)/50;
  const L={ph,cam,sm,u,x,fy,by,tp,sy,bt,z0,pm,w:Math.max(9.5,14*u),top,crv,W,H,nk:fy-170*u,
   sx:x-228*u,px:x-126*u,py:fy+36*u,bx:x+152*u,ix:x+(ph?Math.min(252*u,W-x-30*u):Math.max(276*u,152*u+100)),Y:v=>z0+v*pm};
@@ -83,18 +83,32 @@ const knob=(S,L)=>{const a=S.op/100*Math.PI/2;return[L.x+Math.cos(a)*46*L.u,L.sy
 const fpos=(S,L)=>S.at==='u'?[L.x,L.fy]:[L.px,L.py];
 /* ছোঁয়ার জায়গা: সবচেয়ে কাছেরটা ধরা পড়ে */
 const seg=(x,y,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,t=cl(((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-x1-t*dx,y-y1-t*dy)};
-const hit=(S,L,x,y)=>{for(const b of L.bs)if(x>b.x-6&&x<b.x+b.w+6&&y>b.y-5&&y<b.y+b.h+5)return{b};const u=L.u,m=L.cam?1.5:1,min=L.ph?34:24,k=knob(S,L),f=fpos(S,L),o=[];
+const hit=(S,L,x,y)=>{for(const b of L.bs)if(x>b.x-6&&x<b.x+b.w+6&&y>b.y-5&&y<b.y+b.h+5)return{b};const u=L.u,m=L.cam?1.9:1,min=L.ph?34:24,k=knob(S,L),f=fpos(S,L),o=[];
  const add=(n,d,r)=>{r=Math.max(min,r)*m;if(d<r)o.push([d/r,n])};
  add('sc',seg(x,y,L.x-14*u,L.sy,k[0],k[1]),34*u);if(!TI[S.k].ns)add('pp',seg(x,y,L.sx+8*u,L.fy-40*u,L.sx+8*u,L.fy-236*u),30*u);
  if(need(S)||TI[S.k].starch)add('in',seg(x,y,L.ix,L.fy-14*u,L.ix,L.fy-96*u),38*u);add('bk',seg(x,y,L.bx,L.fy-24*u,L.bx,L.fy-86*u),46*u);add('fl',seg(x,y,f[0],f[1]-30*u,f[0],f[1]-140*u),52*u);
  o.sort((a,b)=>a[0]-b[0]);return o.length?{k:o[0][1]}:null};
-let dg=null;
+/* প্রতি হাতের আলাদা ধরা: এক হাতে স্টপকক, অন্য হাতে ফ্লাস্ক */let DS={};const DG=k=>{for(const i in DS)if(DS[i]&&DS[i].k===k)return true;return false};
 const zone=(S,L)=>{const H=S.h;if(!H)return;const u=L.u,x=H.x*L.W,y=H.y*L.H,f=fpos(S,L),nk=f[1]-170*u;
  if(H.k==='bk')H.z=Math.abs(x-L.x)<150*u&&y<L.tp+190*u?'fun':'';
  else if(H.k==='pp'){if(H.z==='smp'&&S.pv<S.vf-1e-6)return;if(H.z==='flk'&&S.pv>1e-6)return;const on=Math.abs(x-f[0])<72*u&&y>nk-150*u;if(on&&S.pv>1e-6){if(S.smp||S.va){if(!H.w){H.w=1;toast('ফ্লাস্কে আগের দ্রবণ আছে, আগে ধুয়ে নাও')}return}H.z='flk'}else H.z=''}
  else if(H.k==='in')H.z=Math.abs(x-f[0])<80*u&&y>nk-190*u&&y<f[1]?'flk':''};
 const h1=v=>v.h/2;
-const EN={id:'titration',camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁটা','@রিডিং লেখো','@ফ্লাস্ক নাড়ো','@সব প্রস্তুত','@ধুয়ে','k','ind','curve','mag','show'],title:'টাইট্রেশন',desc:'ব্যুরেট ভরো, পিপেট করো, স্টপকক হাতে ঘুরিয়ে ফোঁটা ফোঁটা ঢালো',sub:'chem',lv:['SSC','HSC','HON'],ic:'buret',tags:'titration acid base KMnO4 K2Cr2O7 EDTA iodometry hardness খরতা প্রশমন মোর Fe 317L ascorbic ব্যুরেট পিপেট',
+const vnm=S=>TI[S.k].vn||'ফ্লাস্ক';
+const EN={id:'titration',multi:1,
+ what(x,y,S,api){const L=LA(S,api),q=hit(S,L,x,y);if(!q||!q.k)return null;const t=TI[S.k],u=L.u,f=fpos(S,L),k=q.k;return{k,n:{bk:bd(S.lb||lbF(t))+' বিকার',pp:'পিপেট',in:'ড্রপার',fl:vnm(S),sc:'স্টপকক'}[k],...(p=>({x:p[0],y:p[1],r:p[2]}))({bk:[L.bx,L.fy-50*u,60*u],pp:[L.sx+8*u,L.fy-150*u,56*u],in:[L.ix,L.fy-56*u,52*u],fl:[f[0],f[1]-70*u,70*u],sc:[...knob(S,L),40*u]}[k])}},
+ /* থামিয়ে ধরা শুধু এই ধাপে যেটা লাগে সেটাতে, যেন ভুলে কিছু ধরা না পড়ে */dok(S,k){return({0:'bk',1:S.at==='u'?'fl':'sc',3:'pp',4:'in',5:'fl',6:'sc fl',7:'sc fl',9:'in',10:'sc'}[stp(S)]||'').split(' ').includes(k)},
+ busy(S,id){const d=DS[id],H=S.h;if(!d)return false;return d.k==='bk'?!!H&&H.z==='fun':d.k==='pp'?!!H&&(H.z==='flk'||H.z==='smp'&&S.pv<S.vf):d.k==='in'?!!H&&H.z==='flk':d.k==='fl'?S.se>.25:false},
+ held(S,id){const d=DS[id],H=S.h,v=vnm(S);if(!d)return'';if(d.k==='sc')return S.op<6?'হাত নিচে নামাও, স্টপকক খুলবে':S.op<50?'ফোঁটা ফোঁটা পড়ছে। ওপরে তুললে বন্ধ হবে':'ধারা পড়ছে। হাত একটু ওপরে তুললে ফোঁটা হবে';if(!H)return'';
+  if(d.k==='bk')return H.z==='fun'?(S.v>.6?'ভরছে, এখানেই ধরে রাখো':S.v>-.02?'০ দাগ প্রায় এসে গেছে, এখন হাত সরাও':'ভরে গেছে, হাত সরিয়ে নাও'):S.v<1?'ভরা শেষ। হাত খুলে বিকার ছেড়ে দাও':'ওপরে তুলে ব্যুরেটের মাথায় নাও';
+  if(d.k==='pp')return H.z==='smp'?(S.pv<S.vf?'দ্রবণ উঠছে, একটু ধরে রাখো':v+'ের মুখে নিয়ে যাও'):H.z==='flk'?(S.pv>0?'দ্রবণ নামছে, ধরে রাখো':'হয়ে গেছে, হাত খুলে ছেড়ে দাও'):v+'ের মুখে নিয়ে যাও';
+  if(d.k==='in')return H.z==='flk'?`ফোঁটা পড়ছে: ${bd(S.nd)}টি। ২-৩টা হলে সরাও`:S.nd?'হয়ে গেছে, হাত খুলে ছেড়ে দাও':v+'ের মুখের ওপরে নাও';
+  return S.at==='p'?'ডানে টেনে ব্যুরেটের নিচে আনো':'ডানে-বাঁয়ে দোলাও'},
+ hot(S){const n=stp(S);return n===2||n===7&&S.op<6?'রিডিং লেখো':n===8?(TI[S.k].nx||S.nx?'পরের নমুনা|নমুনা নাও|ফেরো|আবার':'ধুয়ে'):n===11?'ধুয়ে':n===10&&!S.ar?'পাঠ নাও':''},
+ guide(S){const n=stp(S),q=this.hot(S);if(q&&n!==10)return(n===2?'লেন্সে মেনিসকাস দেখো। ':n===7?'শেষ বিন্দু! ':'')+`মেনুর "${q==='ধুয়ে'?'ধুয়ে':q.split('|')[0]}" বোতামে হাত নাও`;if(n===6&&S.op>=6)return'অন্য হাতে, বা এই হাত ছেড়ে, '+vnm(S)+' ধরে ডানে-বাঁয়ে দোলাও';return(S.cap?bd(S.cap)+': ':'')+bd(tip(S,n))},
+ path(S,api){const L=LA(S,api),u=L.u,n=stp(S),k=knob(S,L),bk=[L.bx,L.fy-52*u],f=fpos(S,L),dn=[k,[k[0]-10*u,k[1]+34*u]];if(S.h||DG('sc')&&!(S.op>=6))return null;
+  if(n===6&&(S.op>=6||S.un>.02)||n===7&&S.un>.02&&S.op<6)return[[L.x,L.fy-60*u],[L.x-46*u,L.fy-60*u],[L.x+46*u,L.fy-60*u],[L.x,L.fy-60*u]];if(n===7&&S.op>=6)return[k,[k[0]+20*u,k[1]-40*u]];
+  return[[bk,[L.x+44*u,L.tp+20*u]],S.at==='u'?[[L.x,L.fy-60*u],[L.px,L.py-60*u]]:dn,null,[[L.sx+8*u,L.fy-150*u],[L.sx+20*u,L.fy-250*u],[f[0]+8*u,f[1]-230*u]],[[L.ix,L.fy-60*u],[L.ix-20*u,L.fy-230*u],[f[0],f[1]-230*u]],[[L.px,L.py-60*u],[L.x,L.fy-60*u]],dn,null,null,[[L.ix,L.fy-60*u],[f[0],f[1]-230*u]],dn,null][n]},camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁটা','@রিডিং লেখো','@ফ্লাস্ক নাড়ো','@সব প্রস্তুত','@ধুয়ে','k','ind','curve','mag','show'],title:'টাইট্রেশন',desc:'ব্যুরেট ভরো, পিপেট করো, স্টপকক হাতে ঘুরিয়ে ফোঁটা ফোঁটা ঢালো',sub:'chem',lv:['SSC','HSC','HON'],ic:'buret',tags:'titration acid base KMnO4 K2Cr2O7 EDTA iodometry hardness খরতা প্রশমন মোর Fe 317L ascorbic ব্যুরেট পিপেট',
  g:{SSC:'মূল ল্যাব',HSC:'মূল ল্যাব',HON:'বিশ্লেষণী রসায়ন (117L, 317L)'},ch:{SSC:'অধ্যায় ৭, ৯',HSC:'২য় পত্র ৩'},
  init:()=>({k:'sasb',ind:'ph',cf:.1,vf:25,cb:.1,v:50,v0:null,smp:0,pv:0,nd:0,at:'p',va:0,un:0,op:0,ac:0,n:0,ni:0,ws:0,sw:0,se:0,sa:0,h:null,dn:false,hid:true,rd:[],show:false,st:false,ans:'',curve:false,mag:false,tip:true,dig:true}),
  on(S,k){if(k==='k'){S.rd=[];S.ans='';wash(S);S.v=50;const t=TI[S.k];S.ind=t.ind?t.ind[0]:'';S.vf=S.k==='edta'?50:25;S.cb={kmfe:.02,kmox:.02,crfe:.0167,fe3:.0167,edta:.01}[S.k]||.1;S.cf={edta:.0032,iod:.05,kmox:.05,na2co3:.05,oxna:.05,h2so4:.05}[S.k]||.1}
@@ -115,34 +129,34 @@ const EN={id:'titration',camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁ
  below(b){b.btns([{t:'আসল মান মিলিয়ে দেখো',c:'s',show:s=>s.rd.length>0,f:s=>{s.ans='1'}}])},
  theory:'<p>শেষ বিন্দুতে দুই পদার্থ ঠিক মোলের অনুপাতে বিক্রিয়া শেষ করে। নির্দেশকের রং বদলের pH সীমা লেখচিত্রের খাড়া অংশের ভেতরে থাকতে হয়। দুর্বল এসিডে মিথাইল অরেঞ্জ নিলে রং আগেই বদলে যায়, এটা নিজে চালিয়ে দেখো।</p><p>রিডিং নাও মেনিসকাসের নিচের তল বরাবর চোখ রেখে, প্রতিবার প্রাথমিক ও চূড়ান্ত দুটোই। এক ফোঁটা প্রায় 0.05 mL। ফোঁটা যেখানে পড়ে সেখানে আগে রং দেখা যায়, নাড়লে মিলিয়ে যায়; মিলাতে দেরি হলে বুঝবে শেষ বিন্দু কাছে।</p>',
  quiz:[['CH₃COOH ও NaOH টাইট্রেশনে কোন নির্দেশক ঠিক?','মিথাইল অরেঞ্জ','ফেনলফথ্যালিন','কোনোটাই নয়',1,'শেষ বিন্দুর pH প্রায় 8.7, যা ফেনলফথ্যালিনের সীমায় পড়ে।'],['KMnO₄ টাইট্রেশনে আলাদা নির্দেশক লাগে না কেন?','এটা বর্ণহীন','এটা নিজেই রঙিন','এটা এসিড',1,'এক ফোঁটা বেশি KMnO₄-ই গোলাপি রং দেয়।'],['ফোঁটা পড়ার জায়গায় রং এসে নাড়লে মিলিয়ে যায়। এর মানে কী?','শেষ বিন্দু পেরিয়ে গেছে','শেষ বিন্দু এখনো আসেনি','নির্দেশক নষ্ট',1,'পুরো দ্রবণে রং স্থায়ী হলে তবেই শেষ বিন্দু।']],
- stop(){dg=null;T.snd.set(0,0,0)},
+ stop(){DS={};T.snd.set(0,0,0)},
  hover(x,y,S,api){const q=hit(S,LA(S,api),x,y);return q?q.b?'pointer':'grab':'default'},
- down(x,y,S,api){const L=LA(S,api),q=hit(S,L,x,y);T.snd.init();if(!q)return false;if(q.b){q.b.f(S);dg={k:'b'};return}
-  const f=fpos(S,L);dg={k:q.k,x0:x,y0:y,t:performance.now(),op:S.op,mv:0,sw:S.sw,lx:x};
-  if(q.k==='bk'){if(S.va&&!S.dn&&!TI[S.k].add){toast(S.sp||!S.smp?'আগে ফ্লাস্ক ধুয়ে নাও':'মাঝপথে ব্যুরেট ভরলে রিডিং মেলে না। এই টাইট্রেশনটা আগে শেষ করো');dg=null;return false}dg.ox=L.bx-x;dg.oy=L.fy-y}
+ down(x,y,S,api){const L=LA(S,api),q=hit(S,L,x,y);const id=api.hid||0;T.snd.init();if(!q)return false;if(q.b){q.b.f(S);DS[id]={k:'b'};return}if(q.k!=='sc'&&S.h||DG(q.k))return false;
+  const f=fpos(S,L),dg=DS[id]={k:q.k,x0:x,y0:y,t:performance.now(),op:S.op,mv:0,sw:S.sw,lx:x};
+  if(q.k==='bk'){if(S.va&&!S.dn&&!TI[S.k].add){toast(S.sp||!S.smp?'আগে ফ্লাস্ক ধুয়ে নাও':'মাঝপথে ব্যুরেট ভরলে রিডিং মেলে না। এই টাইট্রেশনটা আগে শেষ করো');DS[id]=null;return false}dg.ox=L.bx-x;dg.oy=L.fy-y}
   if(q.k==='pp'){dg.ox=L.sx+8*L.u-x;dg.oy=L.fy-10*L.u-y;S.pv=0}
   if(q.k==='in'){dg.ox=0;dg.oy=50*L.u}
   if(q.k==='fl'){dg.ox=f[0]-x;dg.oy=f[1]-y}
   if(q.k!=='sc'){S.h={k:q.k,x:(x+(dg.ox||0))/L.W,y:(y+(dg.oy||0))/L.H,z:q.k==='pp'?'smp':''};zone(S,L)}},
- move(x,y,S,api){if(!dg||dg.k==='b')return;const L=LA(S,api),u=L.u;if(Math.hypot(x-dg.x0,y-dg.y0)>9)dg.mv=1;
-  if(dg.k==='sc'){if(!dg.mv&&!api.roll)return;let o=dg.op+(y-dg.y0)/(1.15*u)+(api.roll||0)*70;S.op=Math.round(cl(o,0,100));if(S.op<6)S.op=0;return}
+ move(x,y,S,api){const dg=DS[api.hid||0];if(!dg||dg.k==='b')return;const L=LA(S,api),u=L.u;if(Math.hypot(x-dg.x0,y-dg.y0)>9)dg.mv=1;
+  if(dg.k==='sc'){if(!dg.mv&&!api.roll)return;const rl=api.roll||0,rr=Math.abs(rl)>.3?rl-Math.sign(rl)*.3:0;let o=dg.op+(y-dg.y0)/((api.cam?1.5:1.15)*u)+rr*55;S.op=Math.round(cl(o,0,100));if(S.op<6)S.op=0;return}
   if(!S.h)return;if(S.h.rl)return;S.h.x=(x+dg.ox)/L.W;S.h.y=(y+dg.oy)/L.H;
-  if(dg.k==='fl'){const X=x+dg.ox;if(S.at==='p'){if(Math.abs(X-L.x)<58*u){S.at='u';dg.ox=L.x-x;S.h.x=L.x/L.W;S.h.y=L.fy/L.H}}else{const o=S.sw;S.sw=cl((x+dg.ox-L.x)/(58*u),-1,1);S.se=Math.min(1,S.se+Math.abs(S.sw-o)*.5);if(X<L.x-135*u&&S.op<6){S.at='p';S.sw=0}}return}
+  if(dg.k==='fl'){const X=x+dg.ox;if(S.at==='p'){if(Math.abs(X-L.x)<58*u){S.at='u';dg.ox=L.x-x;S.h.x=L.x/L.W;S.h.y=L.fy/L.H}}else{const o=S.sw;S.sw=cl((x+dg.ox-L.x)/(58*u),-1,1);S.se=Math.min(1,S.se+Math.abs(S.sw-o)*.5);if(X<L.x-(api.cam?200:135)*u&&S.op<6){S.at='p';S.sw=0}}return}
   zone(S,L)},
- up(x,y,S,api){if(!dg)return;const d=dg;dg=null;const tap=!d.mv&&performance.now()-d.t<450;
+ up(x,y,S,api){const d=DS[api.hid||0];if(!d)return;DS[api.hid||0]=null;const tap=!d.mv&&performance.now()-d.t<450;
   if(d.k==='sc'){if(tap){if(S.op>=6)S.op=0;else rel(S,DV(S))}return}
   if(d.k==='fl'&&tap)S.sa=1.4;
   if(S.h&&S.h.k==='pp'&&S.h.z==='flk'&&S.pv>1e-6){S.h.rl=1;return}
   if(S.h&&S.h.k==='pp')S.pv=0;S.h=null;if(S.fil){S.fil=0}},
  tick(S,dt,api){let a=false;const H=S.h;
   if(H){a=true;
-   if(H.k==='bk'&&H.z==='fun'){const r=S.v>4?13:S.v>.6?4:1.1;if(S.v>-1.6){S.rn=0;S.v=Math.max(-1.6,S.v-r*dt);S.v0=null;S.fil=r}else{S.fil=1;if(!H.w){H.w=1;toast('ব্যুরেট উপচে পড়ছে, থামো')}}}else S.fil=0;
+   if(H.k==='bk'&&H.z==='fun'){const r=S.v>4?13:S.v>.6?4:1.1;const mn=api.cam?0:-1.6;/* ক্যামেরায় ০ দাগে নিজে থামে */if(S.v>mn){S.rn=0;S.v=Math.max(mn,S.v-r*dt);S.v0=null;S.fil=r}else if(api.cam)S.fil=0;else{S.fil=1;if(!H.w){H.w=1;toast('ব্যুরেট উপচে পড়ছে, থামো')}}}else S.fil=0;
    if(H.k==='pp'){if(H.z==='smp'){if(S.pv<S.vf)S.pv=Math.min(S.vf,S.pv+S.vf/1.1*dt)}else if(H.z==='flk'){const q=Math.min(S.pv,S.vf/1.5*dt);S.pv-=q;S.smp+=q;if(S.pv<=1e-6){S.pv=0;S.smp=S.vf;if(H.rl)S.h=null}}}
    if(H.k==='in'&&H.z==='flk'){H.t=(H.t==null?.32:H.t)+dt;if(H.t>.55){H.t=0;S.nd++;S.ni++;if(TI[S.k].starch){if(!S.st&&S.smp&&S.va/veq(S)<.6)toast('স্টার্চ আগেই দিয়েছ। আসলে হালকা হলুদ হলে দিতে হয়');S.st=true}else if(S.nd===5)toast('২-৩ ফোঁটাই যথেষ্ট')}}}
   const r=rate(S.op);if(r>0){a=true;if(S.op<50){S.ac+=r*dt;const q=DV(S);while(S.ac>=q&&S.op){S.ac-=q;rel(S,q)}}else{S.ac=0;rel(S,r*dt)}}
   if(S.sa>0){a=true;S.sa-=dt;S.sw=S.sa>0?Math.sin(S.sa*10)*.8:0;S.se=Math.max(S.se,.9)}
   if(S.mag&&S.at==='u'){S.se=1}else if(S.se>0){a=true;S.se=Math.max(0,S.se-dt*.9)}
-  if(S.sw&&!(dg&&dg.k==='fl')&&S.sa<=0){a=true;S.sw*=Math.exp(-dt*9);if(Math.abs(S.sw)<.02)S.sw=0}
+  if(S.sw&&!DG('fl')&&S.sa<=0){a=true;S.sw*=Math.exp(-dt*9);if(Math.abs(S.sw)<.02)S.sw=0}
   if(S.un>0){a=true;S.un*=Math.exp(-dt*(.22+4.2*S.se));if(S.un<.0015)S.un=0}
   return a},
  draw(c,W,H,S,api,dt){const t=TI[S.k],L=lay(W,H,S,api),{u,x,fy,by,tp,sy,bt,ph}=L,fx=api.fx,now=performance.now(),bc=t.bc||[[214,230,244],.42],E=(k,v,s)=>fx[k]=fx[k]==null||Math.abs(fx[k]-v)>400?v:fx[k]+(v-fx[k])*Math.min(1,(dt||.016)*(s||12)),hk=S.h&&S.h.k,n=stp(S);
@@ -162,7 +176,7 @@ const EN={id:'titration',camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁ
   if(under)fl();
   /* ফোঁটা ও ধারা */const top=S.v<49.999&&1,r=rate(S.op),surf=wst?fy-(G.V.bk.lev((20+S.ws)/250)*.72*u):fy-Math.max(lev,6*u),dc=bc[1]<.6?'rgba(128,178,222,.92)':G.rgba(bc[0],.95),q=fx.dr||(fx.dr=[]);
   if(fx.n==null)fx.n=S.n;if(S.n!==fx.n){const m=S.op>=50?0:Math.min(3,S.n-fx.n);for(let i=0;i<m;i++)q.push({y:by+8*u-i*26*u,v:40});fx.n=S.n}
-  if(top){if(S.op>=50){const w=(1.6+2.6*(S.op-50)/50)*u;c.fillStyle=dc;c.beginPath();c.moveTo(x-w,by);c.lineTo(x+w,by);c.lineTo(x+w*.6,surf);c.lineTo(x-w*.6,surf);c.closePath();c.fill();if(Math.random()<.3)(fx.rp=fx.rp||[]).push({t:0,w:wst});if(T.snd.x&&dg!==fx)T.snd.set(6+r*5,.5,0);fx.sn=1}
+  if(top){if(S.op>=50){const w=(1.6+2.6*(S.op-50)/50)*u;c.fillStyle=dc;c.beginPath();c.moveTo(x-w,by);c.lineTo(x+w,by);c.lineTo(x+w*.6,surf);c.lineTo(x-w*.6,surf);c.closePath();c.fill();if(Math.random()<.3)(fx.rp=fx.rp||[]).push({t:0,w:wst});if(T.snd.x)T.snd.set(6+r*5,.5,0);fx.sn=1}
    else{const pd=E('ac',cl(S.ac/DV(S),0,1),30);if(pd>.06||S.op>=6)G.drop(c,x,by+2+7*u*pd,(1.8+5.6*Math.min(1,pd))*u,dc)}}
   if(fx.sn&&S.op<50&&!S.fil){T.snd.set(0,0,0);fx.sn=0}
   for(const d of q){d.v+=1000*u*(dt||.016);d.y+=d.v*(dt||.016);if(d.y>=surf){d.x=1;(fx.rp=fx.rp||[]).push({t:0,w:wst});T.snd.drop()}else G.drop(c,x,d.y,8*u,dc)}fx.dr=q.filter(d=>!d.x);
@@ -183,7 +197,7 @@ const EN={id:'titration',camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁ
   if(L.crv){if(t.hg)T.titr.hg&&T.titr.hg(c,{x:L.gx,y:L.gy,w:L.gw,h:L.gh});else this.graph(c,L,S)}
   /* বোতাম */for(const b of L.bs){c.fillStyle=b.p?'#e0a526':'#fff';c.strokeStyle=b.p?'#b98412':'#9fb0c6';c.lineWidth=1.6;G.rr(c,b.x,b.y,b.w,b.h,10);c.fill();c.stroke();let z=14.5;c.font=G.font(z,700);const m=c.measureText(b.t).width;if(m>b.w-14)z*=(b.w-14)/m;G.T(c,b.t,b.x+b.w/2,b.y+b.h/2+1,z,{a:'center',c:b.p?'#241a00':INK,w:700})}
   /* ধাপের নির্দেশনা */if(S.tip&&!L.cam){const s=(S.cap?bd(S.cap)+': ':'')+bd(tip(S,n));c.fillStyle='#1d3a6e';c.fillRect(0,0,W,L.top-4);const z=ph?15.5:16;c.font=G.font(z,600);const mw=W-24,ln=[];let q='';for(const w of s.split(' ')){const e=q?q+' '+w:w;if(c.measureText(e).width>mw&&q){ln.push(q);q=w}else q=e}ln.push(q);const lh=z*G.f*1.32,k=Math.min(1,(L.top-9)/(ln.length*lh));ln.forEach((l,i)=>G.T(c,l,12,(L.top-4)/2+(i-(ln.length-1)/2)*lh*k,z*Math.min(1,k*1.1),{c:'#fff',w:600}))}
-  /* কোনটা ধরতে হবে */if(S.tip&&!S.h&&!T.viewer()&&!(dg&&dg.k==='sc')){const a=[[L.bx,fy-104*u],[...knob(S,L)],null,[L.sx+8*u,fy-246*u],[L.ix,fy-104*u],[L.px,L.py-178*u],S.va?null:knob(S,L),null,null,[L.ix,fy-104*u],S.va?null:knob(S,L),null][n];if(a){const o=6*Math.abs(Math.sin(now/260)),X=a[0],Y=a[1]-(n===1||n===6?14*u:6)-o,k=ph?1.25:1;c.fillStyle='#e0a526';c.strokeStyle='#7a5600';c.lineWidth=1.6;c.beginPath();c.moveTo(X,Y);c.lineTo(X-13*k,Y-17*k);c.lineTo(X-5*k,Y-17*k);c.lineTo(X-5*k,Y-34*k);c.lineTo(X+5*k,Y-34*k);c.lineTo(X+5*k,Y-17*k);c.lineTo(X+13*k,Y-17*k);c.closePath();c.fill();c.stroke()}}},
+  /* কোনটা ধরতে হবে */if(S.tip&&!S.h&&!T.viewer()&&!DG('sc')&&!L.cam){const a=[[L.bx,fy-104*u],[...knob(S,L)],null,[L.sx+8*u,fy-246*u],[L.ix,fy-104*u],[L.px,L.py-178*u],S.va?null:knob(S,L),null,null,[L.ix,fy-104*u],S.va?null:knob(S,L),null][n];if(a){const o=6*Math.abs(Math.sin(now/260)),X=a[0],Y=a[1]-(n===1||n===6?14*u:6)-o,k=ph?1.25:1;c.fillStyle='#e0a526';c.strokeStyle='#7a5600';c.lineWidth=1.6;c.beginPath();c.moveTo(X,Y);c.lineTo(X-13*k,Y-17*k);c.lineTo(X-5*k,Y-17*k);c.lineTo(X-5*k,Y-34*k);c.lineTo(X+5*k,Y-34*k);c.lineTo(X+5*k,Y-17*k);c.lineTo(X+13*k,Y-17*k);c.closePath();c.fill();c.stroke()}}},
  graph(c,L,S){const t=TI[S.k],f=t.rx?tpot:tph,V=mv(S),ve=veq(S),mx=Math.max(10,Math.min(50,Math.ceil(ve*2/5)*5)),pts=[];if(S.smp){for(let i=0;i<=120;i++){const v=V*i/120;pts.push([v,f(S,v)])}if(V>ve)for(let j=-6;j<=6;j++)pts.push([ve+j*.02,f(S,ve+j*.02)]);pts.sort((a,b)=>a[0]-b[0])}
   const yr=t.rx?[t.E[0]-.2,t.E[1]+.1]:[0,14];G.graph(c,{x:L.gx,y:L.gy,w:L.gw,h:L.gh,xr:[0,mx],yr,xl:'আয়তন (mL)',yl:t.rx?'বিভব (V)':'pH',s:[{p:pts.filter(q=>q[0]<=V+1e-9)}],mark:S.smp?[V,f(S,V)]:null});
   if(!t.rx){const a=C.IND[S.ind][1],r=[a[0][0],a[a.length-1][0]],Y=v=>L.gy+L.gh-34*G.f-(v/14)*(L.gh-54*G.f);c.globalAlpha=.16;c.fillStyle=a[a.length-1][1]||'#e0257f';c.fillRect(L.gx+44*G.f,Y(r[1]),L.gw-44*G.f-10,Y(r[0])-Y(r[1]));c.globalAlpha=1;G.T(c,C.IND[S.ind][0]+'-এর সীমা',L.gx+L.gw-14,Y(r[1])-9*G.f,12,{a:'right',c:'#5b2a48'})}},
@@ -194,7 +208,7 @@ const EN={id:'titration',camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁ
   c.strokeStyle='#6f8fae';c.lineWidth=2;c.lineJoin='round';c.beginPath();c.moveTo(x-w-4*u,tp-4*u);c.lineTo(x-w,tp);c.lineTo(x-w,bt);c.lineTo(x-4*u,bt+13*u);c.lineTo(x-4*u,by-12*u);c.lineTo(x-2.6*u,by);c.moveTo(x+w+4*u,tp-4*u);c.lineTo(x+w,tp);c.lineTo(x+w,bt);c.lineTo(x+4*u,bt+13*u);c.lineTo(x+4*u,by-12*u);c.lineTo(x+2.6*u,by);c.stroke();
   c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2.4*u;c.beginPath();c.moveTo(x-w*.5,tp+6);c.lineTo(x-w*.5,bt-6);c.stroke();
   c.strokeStyle='#2f4d70';for(let i=0;i<=50;i++){if(pm<3&&i%5)continue;const y=Y(i);c.lineWidth=i%5?.9:1.6;c.beginPath();c.moveTo(x+w,y);c.lineTo(x+w-w*(i%5?.6:i%10?.95:1.3),y);c.stroke();if(i%10===0||(i%5===0&&pm>5.4))G.T(c,bd(i),x+w+7*u,y,i%10?11:13,{c:'#23405f',w:i%10?400:700})}
-  /* স্টপকক */const a=S.op/100*Math.PI/2,on=dg&&dg.k==='sc'||0;c.fillStyle='#dfe9f3';c.strokeStyle='#6f8fae';c.lineWidth=1.8;G.rr(c,x-19*u,sy-9*u,38*u,18*u,5*u);c.fill();c.stroke();c.save();c.translate(x,sy);c.rotate(a);if(on||(!T.viewer()&&[1,6,10].includes(stp(S)))){c.fillStyle=on?'rgba(224,165,38,.45)':'rgba(224,165,38,.22)';G.rr(c,-24*u,-17*u,84*u,34*u,17*u);c.fill()}c.fillStyle=S.op>=6?'#2c8a4b':'#c7552b';c.strokeStyle='#5a2a12';if(S.op>=6)c.strokeStyle='#14502a';c.lineWidth=1.4;G.rr(c,-17*u,-6.5*u,66*u,13*u,6.5*u);c.fill();c.stroke();G.C(c,42*u,0,9.5*u,S.op>=6?'#37a75c':'#e0693b',c.strokeStyle,1.4);G.C(c,0,0,5.5*u,'#fff',c.strokeStyle,1.4);c.restore();
+  /* স্টপকক */const a=S.op/100*Math.PI/2,on=DG('sc');c.fillStyle='#dfe9f3';c.strokeStyle='#6f8fae';c.lineWidth=1.8;G.rr(c,x-19*u,sy-9*u,38*u,18*u,5*u);c.fill();c.stroke();c.save();c.translate(x,sy);c.rotate(a);if(on||(!T.viewer()&&[1,6,10].includes(stp(S)))){c.fillStyle=on?'rgba(224,165,38,.45)':'rgba(224,165,38,.22)';G.rr(c,-24*u,-17*u,84*u,34*u,17*u);c.fill()}c.fillStyle=S.op>=6?'#2c8a4b':'#c7552b';c.strokeStyle='#5a2a12';if(S.op>=6)c.strokeStyle='#14502a';c.lineWidth=1.4;G.rr(c,-17*u,-6.5*u,66*u,13*u,6.5*u);c.fill();c.stroke();G.C(c,42*u,0,9.5*u,S.op>=6?'#37a75c':'#e0693b',c.strokeStyle,1.4);G.C(c,0,0,5.5*u,'#fff',c.strokeStyle,1.4);c.restore();
   c.restore();return col},
  fun(c,L){const {x,u,tp}=L;c.beginPath();c.moveTo(x-28*u,tp-30*u);c.lineTo(x+28*u,tp-30*u);c.lineTo(x+5*u,tp-4*u);c.lineTo(x+4*u,tp+18*u);c.lineTo(x-4*u,tp+18*u);c.lineTo(x-5*u,tp-4*u);c.closePath();c.fillStyle='rgba(214,230,244,.7)';c.fill();c.strokeStyle='#6f8fae';c.lineWidth=2;c.stroke()},
  /* পিপেট: (x,y) নিচের ডগা */

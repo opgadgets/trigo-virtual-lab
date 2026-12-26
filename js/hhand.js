@@ -57,7 +57,7 @@ const attach=(id,g)=>{const lab=T.labs.find(l=>l.id===id);if(!lab)return;const o
  const eng=f=>(x,y,S,api)=>{P=S;if(on(S)){if(!S.tt)return false;return E[f](x,y,S.tt,api)}return o[f]?o[f].call(lab,x,y,S,api):f==='down'?false:undefined};
  lab.down=eng('down');lab.move=eng('move');lab.up=eng('up');lab.hover=(x,y,S,api)=>{P=S;return on(S)&&S.tt?E.hover(x,y,S.tt,api):o.hover?o.hover.call(lab,x,y,S,api):'default'};
  lab.tick=(S,dt,api)=>{P=S;const r=o.tick?o.tick.call(lab,S,dt,api):false;if(!on(S)){S.rq=0;if(T.titr.sn){T.titr.sn=0;T.snd.set(0,0,0)}return r}chk(S);if(S.rq&&!S.tt.tk&&!S.tt.dn){S.rq=0;Z.ready(S.tt)}nowS(S);E.tick(S.tt,dt,api);post(S);T.titr.sn=1;return true};
- lab.vtick=o.vtick;lab.stop=api=>{E.stop();o.stop&&o.stop.call(lab,api)};
+ lab.multi=1;for(const f of ['what','guide','path','hot'])lab[f]=(...a)=>{const i=f==='what'?2:0,S=a[i];P=S;if(!on(S)||!S.tt)return null;a[i]=S.tt;return E[f](...a)};for(const f of ['busy','held','dok'])lab[f]=(S,id)=>{P=S;return on(S)&&S.tt?E[f](S.tt,id):f==='busy'?false:f==='dok'?true:''};lab.vtick=o.vtick;lab.stop=api=>{E.stop();o.stop&&o.stop.call(lab,api)};
  lab.draw=(c,W,H,S,api,dt)=>{P=S;if(on(S)&&S.tt){Z.hg=(c,b)=>g.gr?g.gr(c,b,S):lab.gph(c,b,S);E.draw(c,W,H,S.tt,api,dt);return}o.draw.call(lab,c,W,H,S,api,dt)};
  Object.assign(lab,{tall:1,camFull:1,always:1,camMenu:['op',...(g.add?['@পাঠ নাও']:['@রিডিং লেখো','@পরের নমুনা']),'@১ ফোঁটা','@নাড়ো','@সব প্রস্তুত','@ধুয়ে','hm',...(g.cm||[])],tags:(lab.tags||'')+' ব্যুরেট burette'})};
 const seq=(a,b,s)=>{const r=[];for(let x=a;x<=b+1e-9;x+=s)r.push(+x.toFixed(3));return r};

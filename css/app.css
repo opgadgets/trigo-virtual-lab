@@ -177,7 +177,7 @@ body.viewer .panel:before{content:"শিক্ষক চালাচ্ছে�
 body.camon{overflow:hidden}
 body.campanel .lab .panel{position:fixed;left:0;right:0;bottom:92px;max-height:42vh;overflow:auto;z-index:80;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0005;padding:12px 16px;width:auto}
 @media(orientation:landscape){body.campanel .lab .panel{left:auto;right:92px;top:8px;bottom:8px;max-height:none;width:340px;border-radius:14px}}
-body.camon .toast{z-index:120;bottom:110px}
+body.camon .toast{z-index:120;bottom:auto;top:58px}
 .cam.land .cmsg{left:50%;transform:translateX(-50%);top:58px;max-width:60vw}
 
 .facepip{position:fixed;right:10px;bottom:14px;width:116px;height:116px;border-radius:18px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 18px #0006;background:#12284f;z-index:58;touch-action:none;cursor:grab}
@@ -215,3 +215,14 @@ body.viewer .fset{display:none}
 @media(max-width:700px){.lab.tall .title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* পাশ ফেরানো ফোন: পর্দা খাটো, তাই কিছু আটকে রাখা হয় না, প্যানেলে নামা যায় */
 @media(max-height:519px) and (max-width:900px){body:not(.full):not(.class) header.top{position:static}body:not(.full):not(.class) .lab .stagebox,body:not(.full):not(.class) .lab .main{position:static}}
+
+/* ক্যামেরায় কী করতে হবে */
+.cguide{position:absolute;left:10px;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 78px);margin:auto;max-width:560px;width:max-content;max-width:min(560px,calc(100vw - 20px));background:#0f2547f0;color:#fff;border-radius:14px;padding:9px 15px;text-align:center;font-size:16.5px;line-height:1.45;pointer-events:none;border:2px solid #ffffff30}
+.cguide b{display:block;font-weight:600}.cguide span{display:block;color:#ffdf8a;font-weight:700;font-size:18px}
+.cguide.hold{background:#14532ef2;border-color:#57d184}.cguide.hold b{display:none}.cguide.hold span{color:#fff}
+.cskip{position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);border:0;border-radius:11px;background:#ffffff;color:#12284f;font:inherit;font-weight:700;font-size:15px;padding:9px 14px;min-height:44px}
+.cam.land .cguide{left:200px;right:92px;bottom:10px;max-width:calc(100vw - 300px);font-size:15px;padding:6px 13px}.cam.land .cguide span{font-size:16px}
+.cam.land .cskip{top:10px;right:92px}
+.cam.land .cbar{gap:5px}.cam.land .cbar button:not(.recb){min-height:42px;padding:2px 6px;font-size:11px}.cam.land .cbar .recb{width:52px;height:52px;min-height:52px}
+@media(max-width:430px){.cbar{gap:4px}.cbar button{min-width:46px;padding:5px 3px;font-size:11.5px}.cbar .recb,.cbar .recb.on{width:58px;height:58px;min-height:58px;margin:0 2px}}
+.camd .row{position:sticky;bottom:-20px;background:inherit;padding:10px 0;margin-bottom:-10px}
