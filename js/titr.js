@@ -49,11 +49,13 @@ const read=S=>{if(S.sp||S.va&&!S.smp)return toast('এই টাইট্রে�
 /* কাছাকাছি রিডিংগুলোর গড় */
 const best=S=>{const v=S.rd.map(r=>+(r[1]-r[0]).toFixed(2));let b=[];for(const a of v){const g=v.filter(q=>q>=a-1e-9&&q<=a+.1001);if(g.length>b.length)b=g}return b.length>1?b:v};
 const mean=S=>{const b=best(S);return b.reduce((a,q)=>a+q,0)/b.length};
+/* পানি → পানির, এসিড → এসিডের, HCl → HCl-এর */
+const er=s=>/[ািীুূেৈো]$/.test(s)?s+'র':/[ক-হ]$/.test(s)?s+'ের':s+'-এর';
 /* এখন কোন ধাপ */
 const stp=S=>{if(S.dn)return 8;if(S.sp||S.va&&!S.smp)return 11;const l=50-S.v,T0=TI[S.k];if(!S.va){if(l<used(S)-1e-6)return 0;if(S.v<-.02)return 1;if(S.v0==null&&!T0.add)return 2;if(!S.smp)return 3;if(need(S)&&!S.nd)return 4;if(S.at==='p')return 5}
- if(T0.add)return S.v>=49.99?0:S.v<-.02?1:S.at==='p'?5:10;if(need(S)&&!S.nd)return 4;const x=mv(S)/veq(S)/(TI[S.k].rx?1.001:1);if(T0.starch&&!S.st&&x>.8&&x<1)return 9;return x>=1?7:6};
+ if(T0.add)return S.v>=49.99?0:S.v<-.02?1:S.at==='p'?5:10;if(need(S)&&!S.nd)return 4;const x=mv(S)/veq(S)/(TI[S.k].rx?1.001:1);if(T0.starch&&!S.st&&x>.8&&x<1)return 9;if(S.at==='p'&&x<1)return 5;return x>=1?7:6};
 const tip=(S,n)=>{const t=TI[S.k],b=S.lb||lbF(t),il=iln(S),vn=t.vn||'ফ্লাস্ক';const Z=[
- (S.rn?'ব্যুরেট ধোয়া হয়েছে। ':'')+`${b}-এর বিকারটা ধরে ব্যুরেটের মাথার ফানেলে আনো, ০ দাগ পর্যন্ত ভরো`,
+ (S.rn?'ব্যুরেট ধোয়া হয়েছে। ':'')+`${er(b)} বিকারটা ধরে ব্যুরেটের মাথার ফানেলে আনো, ০ দাগ পর্যন্ত ভরো`,
  S.at==='u'?`মেনিসকাস ০ দাগের ওপরে। ${vn} বাঁয়ে সরাও, তারপর স্টপকক খুলে বাড়তিটা ফেলো`:'মেনিসকাস ০ দাগের ওপরে। স্টপকক একটু খুলে ০ দাগে বা তার নিচে নামাও',
  'লেন্সে মেনিসকাসের নিচের তল দেখে প্রাথমিক রিডিং লেখো',
  `পিপেট ধরো: ${bd(S.vf)} mL দ্রবণ উঠবে, তারপর ${vn}ের মুখে নিয়ে ছাড়ো`,
@@ -97,18 +99,18 @@ const h1=v=>v.h/2;
 const vnm=S=>TI[S.k].vn||'ফ্লাস্ক';
 const EN={id:'titration',multi:1,
  what(x,y,S,api){const L=LA(S,api),q=hit(S,L,x,y);if(!q||!q.k)return null;const t=TI[S.k],u=L.u,f=fpos(S,L),k=q.k;return{k,n:{bk:bd(S.lb||lbF(t))+' বিকার',pp:'পিপেট',in:'ড্রপার',fl:vnm(S),sc:'স্টপকক'}[k],...(p=>({x:p[0],y:p[1],r:p[2]}))({bk:[L.bx,L.fy-50*u,60*u],pp:[L.sx+8*u,L.fy-150*u,56*u],in:[L.ix,L.fy-56*u,52*u],fl:[f[0],f[1]-70*u,70*u],sc:[...knob(S,L),40*u]}[k])}},
- /* থামিয়ে ধরা শুধু এই ধাপে যেটা লাগে সেটাতে, যেন ভুলে কিছু ধরা না পড়ে */dok(S,k){return({0:'bk',1:S.at==='u'?'fl':'sc',3:'pp',4:'in',5:'fl',6:'sc fl',7:'sc fl',9:'in',10:'sc'}[stp(S)]||'').split(' ').includes(k)},
+ /* থামিয়ে ধরা শুধু এই ধাপে যেটা লাগে সেটাতে, যেন ভুলে কিছু ধরা না পড়ে */dok(S,k){return({0:'bk',1:S.at==='u'?'fl':'sc',3:'pp',4:'in',5:'fl',6:'sc fl',7:S.op>=6?'sc':S.un>.02?'fl':'',9:'in',10:'sc'}[stp(S)]||'').split(' ').includes(k)},
  busy(S,id){const d=DS[id],H=S.h;if(!d)return false;return d.k==='bk'?!!H&&H.z==='fun':d.k==='pp'?!!H&&(H.z==='flk'||H.z==='smp'&&S.pv<S.vf):d.k==='in'?!!H&&H.z==='flk':d.k==='fl'?S.se>.25:false},
  held(S,id){const d=DS[id],H=S.h,v=vnm(S);if(!d)return'';if(d.k==='sc')return S.op<6?'হাত নিচে নামাও, স্টপকক খুলবে':S.op<50?'ফোঁটা ফোঁটা পড়ছে। ওপরে তুললে বন্ধ হবে':'ধারা পড়ছে। হাত একটু ওপরে তুললে ফোঁটা হবে';if(!H)return'';
   if(d.k==='bk')return H.z==='fun'?(S.v>.6?'ভরছে, এখানেই ধরে রাখো':S.v>-.02?'০ দাগ প্রায় এসে গেছে, এখন হাত সরাও':'ভরে গেছে, হাত সরিয়ে নাও'):S.v<1?'ভরা শেষ। হাত খুলে বিকার ছেড়ে দাও':'ওপরে তুলে ব্যুরেটের মাথায় নাও';
-  if(d.k==='pp')return H.z==='smp'?(S.pv<S.vf?'দ্রবণ উঠছে, একটু ধরে রাখো':v+'ের মুখে নিয়ে যাও'):H.z==='flk'?(S.pv>0?'দ্রবণ নামছে, ধরে রাখো':'হয়ে গেছে, হাত খুলে ছেড়ে দাও'):v+'ের মুখে নিয়ে যাও';
+  if(d.k==='pp')return H.z==='smp'?(S.pv<S.vf?'দ্রবণ উঠছে, একটু ধরে রাখো':v+'ের মুখে নিয়ে যাও'):H.z==='flk'?(S.pv>0?'দ্রবণ নামছে, ধরে রাখো':'হয়ে গেছে, হাত খুলে ছেড়ে দাও'):S.smp&&!(S.pv>0)?'হয়ে গেছে, হাত খুলে ছেড়ে দাও':v+'ের মুখে নিয়ে যাও';
   if(d.k==='in')return H.z==='flk'?`ফোঁটা পড়ছে: ${bd(S.nd)}টি। ২-৩টা হলে সরাও`:S.nd?'হয়ে গেছে, হাত খুলে ছেড়ে দাও':v+'ের মুখের ওপরে নাও';
-  return S.at==='p'?'ডানে টেনে ব্যুরেটের নিচে আনো':'ডানে-বাঁয়ে দোলাও'},
- hot(S){const n=stp(S);return n===2||n===7&&S.op<6?'রিডিং লেখো':n===8?(TI[S.k].nx||S.nx?'পরের নমুনা|নমুনা নাও|ফেরো|আবার':'ধুয়ে'):n===11?'ধুয়ে':n===10&&!S.ar?'পাঠ নাও':''},
- guide(S){const n=stp(S),q=this.hot(S);if(q&&n!==10)return(n===2?'লেন্সে মেনিসকাস দেখো। ':n===7?'শেষ বিন্দু! ':'')+`মেনুর "${q==='ধুয়ে'?'ধুয়ে':q.split('|')[0]}" বোতামে হাত নাও`;if(n===6&&S.op>=6)return'অন্য হাতে, বা এই হাত ছেড়ে, '+vnm(S)+' ধরে ডানে-বাঁয়ে দোলাও';return(S.cap?bd(S.cap)+': ':'')+bd(tip(S,n))},
+  return S.at==='p'?'ডানে টেনে ব্যুরেটের নিচে আনো':S.va<=0&&S.op<6?'হয়ে গেছে, হাত খুলে ছেড়ে দাও':'ডানে-বাঁয়ে দোলাও'},
+ hot(S){const n=stp(S);return n===2||n===7&&S.op<6?'রিডিং লেখো':n===8?(S.nx||TI[S.k].nx||'আবার করো'):n===11?'ধুয়ে':n===10&&!S.ar?'পাঠ নাও':''},
+ guide(S){const n=stp(S),q=this.hot(S);if(q&&n!==10)return(n===2?'লেন্সে মেনিসকাস দেখো। ':n===7?'শেষ বিন্দু! ':'')+`মেনুর "${q==='ধুয়ে'?'ধুয়ে নাও':q}" বোতামে হাত নাও`;if(n===6&&S.op>=6)return'অন্য হাতে, বা এই হাত ছেড়ে, '+vnm(S)+' ধরে ডানে-বাঁয়ে দোলাও';return(S.cap?bd(S.cap)+': ':'')+bd(tip(S,n))},
  path(S,api){const L=LA(S,api),u=L.u,n=stp(S),k=knob(S,L),bk=[L.bx,L.fy-52*u],f=fpos(S,L),dn=[k,[k[0]-10*u,k[1]+34*u]];if(S.h||DG('sc')&&!(S.op>=6))return null;
   if(n===6&&(S.op>=6||S.un>.02)||n===7&&S.un>.02&&S.op<6)return[[L.x,L.fy-60*u],[L.x-46*u,L.fy-60*u],[L.x+46*u,L.fy-60*u],[L.x,L.fy-60*u]];if(n===7&&S.op>=6)return[k,[k[0]+20*u,k[1]-40*u]];
-  return[[bk,[L.x+44*u,L.tp+20*u]],S.at==='u'?[[L.x,L.fy-60*u],[L.px,L.py-60*u]]:dn,null,[[L.sx+8*u,L.fy-150*u],[L.sx+20*u,L.fy-250*u],[f[0]+8*u,f[1]-230*u]],[[L.ix,L.fy-60*u],[L.ix-20*u,L.fy-230*u],[f[0],f[1]-230*u]],[[L.px,L.py-60*u],[L.x,L.fy-60*u]],dn,null,null,[[L.ix,L.fy-60*u],[f[0],f[1]-230*u]],dn,null][n]},camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁটা','@রিডিং লেখো','@ফ্লাস্ক নাড়ো','@সব প্রস্তুত','@ধুয়ে','k','ind','curve','mag','show'],title:'টাইট্রেশন',desc:'ব্যুরেট ভরো, পিপেট করো, স্টপকক হাতে ঘুরিয়ে ফোঁটা ফোঁটা ঢালো',sub:'chem',lv:['SSC','HSC','HON'],ic:'buret',tags:'titration acid base KMnO4 K2Cr2O7 EDTA iodometry hardness খরতা প্রশমন মোর Fe 317L ascorbic ব্যুরেট পিপেট',
+  return[[bk,[L.x+44*u,L.tp+20*u]],S.at==='u'?[[L.x,L.fy-60*u],[L.px,L.py-60*u]]:dn,null,[[L.sx+8*u,L.fy-150*u],[L.sx+20*u,L.fy-250*u],[f[0]+8*u,f[1]-230*u]],[[L.ix,L.fy-60*u],[L.ix-20*u,L.fy-230*u],[f[0],f[1]-230*u]],[[L.px,L.py-60*u],[L.x,L.fy-60*u]],dn,null,null,[[L.ix,L.fy-60*u],[f[0],f[1]-230*u]],dn,null][n]},camFull:1,tall:1,always:1,camMenu:['op','@১ ফোঁটা','@রিডিং লেখো|আবার করো','@ফ্লাস্ক নাড়ো','@সব প্রস্তুত','@ধুয়ে','k','ind','curve','mag','show'],title:'টাইট্রেশন',desc:'ব্যুরেট ভরো, পিপেট করো, স্টপকক হাতে ঘুরিয়ে ফোঁটা ফোঁটা ঢালো',sub:'chem',lv:['SSC','HSC','HON'],ic:'buret',tags:'titration acid base KMnO4 K2Cr2O7 EDTA iodometry hardness খরতা প্রশমন মোর Fe 317L ascorbic ব্যুরেট পিপেট',
  g:{SSC:'মূল ল্যাব',HSC:'মূল ল্যাব',HON:'বিশ্লেষণী রসায়ন (117L, 317L)'},ch:{SSC:'অধ্যায় ৭, ৯',HSC:'২য় পত্র ৩'},
  init:()=>({k:'sasb',ind:'ph',cf:.1,vf:25,cb:.1,v:50,v0:null,smp:0,pv:0,nd:0,at:'p',va:0,un:0,op:0,ac:0,n:0,ni:0,ws:0,sw:0,se:0,sa:0,h:null,dn:false,hid:true,rd:[],show:false,st:false,ans:'',curve:false,mag:false,tip:true,dig:true}),
  on(S,k){if(k==='k'){S.rd=[];S.ans='';wash(S);S.v=50;const t=TI[S.k];S.ind=t.ind?t.ind[0]:'';S.vf=S.k==='edta'?50:25;S.cb={kmfe:.02,kmox:.02,crfe:.0167,fe3:.0167,edta:.01}[S.k]||.1;S.cf={edta:.0032,iod:.05,kmox:.05,na2co3:.05,oxna:.05,h2so4:.05}[S.k]||.1}
@@ -141,7 +143,7 @@ const EN={id:'titration',multi:1,
  move(x,y,S,api){const dg=DS[api.hid||0];if(!dg||dg.k==='b')return;const L=LA(S,api),u=L.u;if(Math.hypot(x-dg.x0,y-dg.y0)>9)dg.mv=1;
   if(dg.k==='sc'){if(!dg.mv&&!api.roll)return;const rl=api.roll||0,rr=Math.abs(rl)>.3?rl-Math.sign(rl)*.3:0;let o=dg.op+(y-dg.y0)/((api.cam?1.5:1.15)*u)+rr*55;S.op=Math.round(cl(o,0,100));if(S.op<6)S.op=0;return}
   if(!S.h)return;if(S.h.rl)return;S.h.x=(x+dg.ox)/L.W;S.h.y=(y+dg.oy)/L.H;
-  if(dg.k==='fl'){const X=x+dg.ox;if(S.at==='p'){if(Math.abs(X-L.x)<58*u){S.at='u';dg.ox=L.x-x;S.h.x=L.x/L.W;S.h.y=L.fy/L.H}}else{const o=S.sw;S.sw=cl((x+dg.ox-L.x)/(58*u),-1,1);S.se=Math.min(1,S.se+Math.abs(S.sw-o)*.5);if(X<L.x-(api.cam?200:135)*u&&S.op<6){S.at='p';S.sw=0}}return}
+  if(dg.k==='fl'){const X=x+dg.ox;if(S.at==='p'){if(Math.abs(X-L.x)<58*u){S.at='u';dg.ox=L.x-x;S.h.x=L.x/L.W;S.h.y=L.fy/L.H}}else{const o=S.sw;S.sw=cl((x+dg.ox-L.x)/(58*u),-1,1);S.se=Math.min(1,S.se+Math.abs(S.sw-o)*.5);if(X<L.x-(api.cam?(S.va?340:200):135)*u&&S.op<6){S.at='p';S.sw=0}}return}
   zone(S,L)},
  up(x,y,S,api){const d=DS[api.hid||0];if(!d)return;DS[api.hid||0]=null;const tap=!d.mv&&performance.now()-d.t<450;
   if(d.k==='sc'){if(tap){if(S.op>=6)S.op=0;else rel(S,DV(S))}return}
