@@ -5,36 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trigo Virtual Lab</title>
 <meta name="description" content="বাংলায় কেমিস্ট্রি ও ফিজিক্সের ভার্চুয়াল ল্যাব: SSC, HSC ও কেমিস্ট্রি অনার্স। Trigo Academy, কুমিল্লা।">
-<meta name="theme-color" content="#1d3a6e">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Trigo Virtual Lab"><meta property="og:description" content="কেমিক্যাল মেশাও, অঙ্কের মান বসাও, চোখের সামনে ঘটতে দেখো।"><meta property="og:image" content="https://opgadgets.github.io/trigo-virtual-lab/img/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/app.css">
+<link rel="preload" href="fonts/anek-bn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/ui.css">
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div style="flex:1;display:grid;place-items:center;min-height:100vh"><img src="img/logo.png" alt="" width="92" style="border-radius:18px"></div></div>
 <noscript>এই ল্যাব চালাতে ব্রাউজারের JavaScript চালু থাকতে হবে।</noscript>
 <!--JS-->
-<script src="js/data.js"></script>
-<script src="js/chem.js"></script>
-<script src="js/core.js"></script>
-<script src="js/net.js"></script>
-<script src="js/class.js"></script>
-<script src="js/draw.js"></script>
-<script src="js/cam.js"></script>
-<script src="js/camlearn.js"></script>
-<script src="js/face.js"></script>
-<script src="js/bench.js"></script>
-<script src="js/titr.js"></script>
-<script src="js/chem2.js"></script>
-<script src="js/chem3.js"></script>
-<script src="js/chem4.js"></script>
-<script src="js/phys1.js"></script>
-<script src="js/phys2.js"></script>
-<script src="js/phys3.js"></script>
-<script src="js/hon1.js"></script>
-<script src="js/hon2.js"></script>
-<script src="js/hon3.js"></script>
-<script src="js/hhand.js"></script>
-<script>TVL.start();TVL.joinLink();</script>
+<script defer src="js/data.js"></script>
+<script defer src="js/chem.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/acct.js"></script>
+<script defer src="js/net.js"></script>
+<script defer src="js/class.js"></script>
+<script defer src="js/draw.js"></script>
+<script defer src="js/cam.js"></script>
+<script defer src="js/camlearn.js"></script>
+<script defer src="js/face.js"></script>
+<script defer src="js/bench.js"></script>
+<script defer src="js/titr.js"></script>
+<script defer src="js/chem2.js"></script>
+<script defer src="js/chem3.js"></script>
+<script defer src="js/chem4.js"></script>
+<script defer src="js/phys1.js"></script>
+<script defer src="js/phys2.js"></script>
+<script defer src="js/phys3.js"></script>
+<script defer src="js/hon1.js"></script>
+<script defer src="js/hon2.js"></script>
+<script defer src="js/hon3.js"></script>
+<script defer src="js/hhand.js"></script>
+<script defer src="js/vis1.js"></script>
+<script defer src="js/vis2.js"></script>
+<script defer src="js/vis3.js"></script>
+<script defer src="js/vis4.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>{TVL.start();TVL.joinLink();TVL.acct.start()})</script>
 </body>
 </html>

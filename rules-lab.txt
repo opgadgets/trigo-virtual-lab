@@ -1,0 +1,37 @@
+    // ===== Trigo Virtual Lab (আলাদা তালিকা, টিউশন খাতার কিছু বদলায় না) =====
+    match /labconf/{id} {
+      allow get: if id == 'app';
+      allow list: if false;
+      allow write: if id == 'app' && isAdmin();
+    }
+    match /labusers/{uid} {
+      allow get: if isMe(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name','who','email','created'])
+        && request.resource.data.created == request.time
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.who is string && request.resource.data.who.size() <= 30;
+      allow update, delete: if false;
+    }
+    match /labsubs/{uid} {
+      allow get: if isMe(uid) || isAdmin();
+      allow list, write: if isAdmin();
+    }
+    match /labpays/{trx} {
+      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.trx == trx
+        && trx.matches('^[A-Z0-9]{6,20}$')
+        && request.resource.data.months is int
+        && request.resource.data.months >= 1 && request.resource.data.months <= 12
+        && request.resource.data.at == request.time
+        && request.resource.data.amount == get(/databases/$(database)/documents/labconf/app).data.fee * request.resource.data.months
+        && request.resource.data.keys().hasOnly(['uid','email','name','method','sender','trx','months','amount','status','at']);
+      allow update: if isAdmin() && resource.data.status == 'pending';
+      allow delete: if isAdmin();
+    }
