@@ -198,6 +198,6 @@ T.hero=cv=>{const st=hs={on:true};const sets=[['CuSO4',.15,'NH3',2],['Pb(NO3)2',
   /* র‍্যাক */
   c.fillStyle='#9a6b3b';G.rr(c,W*.03,yb-4,W*.94,20*k,5);c.fill();
   a.forEach((q,i)=>{const x=W*(i+.5)/5;if(q.t>=0){const p=q.t;q.t+=dt;if(p<.5&&q.t>=.5)put(q.v,q.q[2],{M:q.q[3],ml:9})}vtick(q.v,dt,null);const z=C.colour(q.v);if(q.t>=0&&q.t<1){const u=Math.min(1,q.t/.25,(1-q.t)/.2);G.bottle(c,x+36*k,yb-186*k,k*.8,rcol(q.q[2]),lbl(q.q[2]).slice(0,6),-1.9*u);if(q.t>.3&&q.t<.85){c.strokeStyle=rcol(q.q[2]);c.lineWidth=3;c.beginPath();c.moveTo(x+4,yb-176*k);c.lineTo(x,yb-24*k);c.stroke()}}G.vessel(c,'tt',{x,y:yb,s:k*1.02,V:q.v.V,c:z.c,a:z.a,solids:z.solids,cloud:q.v.cl});
-   c.fillStyle='#b07c46';c.fillRect(x-30*k,yb-62*k,60*k,9*k);G.T(c,q.t<0?lbl(q.q[0]):lbl(q.q[0])+' + '+(q.q[2]==='ph'?'নির্দেশক':lbl(q.q[2])),x,yb+30*k+4,Math.max(10,Math.min(13.5,W/46)),{a:'center',c:'#12284f',w:600})});
+   c.fillStyle='#b07c46';c.fillRect(x-30*k,yb-62*k,60*k,9*k);G.T(c,q.t<0||W<420&&q.t>3?lbl(q.q[0]):W<420?'+ '+(q.q[2]==='ph'?'নির্দেশক':lbl(q.q[2])):lbl(q.q[0])+' + '+(q.q[2]==='ph'?'নির্দেশক':lbl(q.q[2])),x,yb+30*k+4,Math.max(10,Math.min(13.5,W/46)),{a:'center',c:'#12284f',w:600})});
   c.fillStyle='#b07c46';c.fillRect(W*.03,yb-62*k,W*.94,9*k);a.forEach((q,i)=>{});G.T(c,'নলে চাপ দাও',W/2,20,14,{a:'center',c:'#3c4d68',w:600});G.f=of};requestAnimationFrame(loop)};
 })();

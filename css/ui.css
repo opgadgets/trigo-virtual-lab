@@ -133,3 +133,4 @@ dialog::backdrop{background:#0c1a38a6;backdrop-filter:blur(3px)}
 @media(max-width:359px){.tabs button{font-size:15px}}
 body.full header.top{display:none}
 @media(prefers-reduced-motion:reduce){*,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}}
+@media(min-width:700px) and (max-height:519px){body.full .fbar{right:auto;left:50%;transform:translateX(-50%)}}

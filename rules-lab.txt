@@ -27,6 +27,10 @@
         && request.resource.data.status == 'pending'
         && request.resource.data.trx == trx
         && trx.matches('^[A-Z0-9]{6,20}$')
+        && !exists(/databases/$(database)/documents/payments/$(trx))
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.method in ['bkash','nagad']
+        && request.resource.data.sender is string && request.resource.data.sender.size() <= 20
         && request.resource.data.months is int
         && request.resource.data.months >= 1 && request.resource.data.months <= 12
         && request.resource.data.at == request.time
