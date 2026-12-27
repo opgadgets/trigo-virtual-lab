@@ -2,6 +2,8 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://pubchem.ncbi.nlm.nih.gov; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://pubchem.ncbi.nlm.nih.gov wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trigo Virtual Lab</title>
 <meta name="description" content="বাংলায় কেমিস্ট্রি ও ফিজিক্সের ভার্চুয়াল ল্যাব: SSC, HSC ও কেমিস্ট্রি অনার্স। Trigo Academy, কুমিল্লা।">
@@ -40,6 +42,6 @@
 <script defer src="js/vis2.js"></script>
 <script defer src="js/vis3.js"></script>
 <script defer src="js/vis4.js"></script>
-<script>addEventListener('DOMContentLoaded',()=>{TVL.start();TVL.joinLink();TVL.acct.start()})</script>
+<script defer src="js/boot.js"></script>
 </body>
 </html>

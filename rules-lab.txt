@@ -1,9 +1,17 @@
     // ===== Trigo Virtual Lab (আলাদা তালিকা, টিউশন খাতার কিছু বদলায় না) =====
+    // ফি, ট্রায়ালের দিন, bKash/Nagad নম্বর: সবাই পড়ে, শুধু অ্যাডমিন বদলায়
     match /labconf/{id} {
       allow get: if id == 'app';
-      allow list: if false;
-      allow write: if id == 'app' && isAdmin();
+      allow list, delete: if false;
+      allow create, update: if id == 'app' && isAdmin()
+        && request.resource.data.keys().hasOnly(['on','fee','days','bkash','nagad'])
+        && request.resource.data.on is bool
+        && request.resource.data.fee is int && request.resource.data.fee >= 0 && request.resource.data.fee <= 100000
+        && request.resource.data.days is int && request.resource.data.days >= 0 && request.resource.data.days <= 365
+        && request.resource.data.bkash.matches('^(01[3-9][0-9]{8})?$')
+        && request.resource.data.nagad.matches('^(01[3-9][0-9]{8})?$');
     }
+    // ব্যবহারকারী: নিজেরটা একবার খোলে। ট্রায়াল শুরুর তারিখ সার্ভারের ঘড়ি থেকে, পরে কেউ বদলাতে পারে না
     match /labusers/{uid} {
       allow get: if isMe(uid) || isAdmin();
       allow list: if isAdmin();
@@ -15,10 +23,35 @@
         && request.resource.data.who is string && request.resource.data.who.size() <= 30;
       allow update, delete: if false;
     }
+    // মেয়াদ, আজীবন ফ্রি, বন্ধ: শুধু অ্যাডমিন লেখে, আর কে কখন লিখল সেটাও থাকে
     match /labsubs/{uid} {
       allow get: if isMe(uid) || isAdmin();
-      allow list, write: if isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && exists(/databases/$(database)/documents/labusers/$(uid))
+        && request.resource.data.keys().hasOnly(['until','free','blocked','email','name','by','u'])
+        && request.resource.data.until is timestamp
+        && request.resource.data.free is bool
+        && request.resource.data.blocked is bool
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.u == request.time;
+      allow delete: if false;
     }
+    // কার কোন পেমেন্ট অপেক্ষায়: এক আইডি থেকে একসাথে একটার বেশি জমা দেওয়া যায় না
+    match /labpend/{uid} {
+      allow get: if isMe(uid);
+      allow list, delete: if false;
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['trx'])
+        && request.resource.data.trx is string
+        && request.resource.data.trx.matches('^[A-Z0-9]{6,20}$')
+        && !exists(/databases/$(database)/documents/labpays/$(request.resource.data.trx))
+        && getAfter(/databases/$(database)/documents/labpays/$(request.resource.data.trx)).data.uid == uid
+        && (resource == null
+          || !exists(/databases/$(database)/documents/labpays/$(resource.data.trx))
+          || get(/databases/$(database)/documents/labpays/$(resource.data.trx)).data.status != 'pending');
+    }
+    // পেমেন্ট: নাম = TrxID, তাই এক TrxID একবারই চলে (টিউশন খাতায় ব্যবহার করা TrxID-ও চলে না)
     match /labpays/{trx} {
       allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if signedIn()
@@ -27,15 +60,23 @@
         && request.resource.data.status == 'pending'
         && request.resource.data.trx == trx
         && trx.matches('^[A-Z0-9]{6,20}$')
-        && !exists(/databases/$(database)/documents/payments/$(trx))
+        && request.resource.data.keys().hasOnly(['uid','email','name','method','sender','trx','months','amount','status','at'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && request.resource.data.method in ['bkash','nagad']
-        && request.resource.data.sender is string && request.resource.data.sender.size() <= 20
-        && request.resource.data.months is int
-        && request.resource.data.months >= 1 && request.resource.data.months <= 12
+        && request.resource.data.sender is string && request.resource.data.sender.matches('^01[3-9][0-9]{8}$')
+        && request.resource.data.months in [1, 3, 6, 12]
         && request.resource.data.at == request.time
-        && request.resource.data.amount == get(/databases/$(database)/documents/labconf/app).data.fee * request.resource.data.months
-        && request.resource.data.keys().hasOnly(['uid','email','name','method','sender','trx','months','amount','status','at']);
-      allow update: if isAdmin() && resource.data.status == 'pending';
+        && exists(/databases/$(database)/documents/labusers/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/labpend/$(request.auth.uid)).data.trx == trx
+        && !existsAfter(/databases/$(database)/documents/payments/$(trx))
+        && (!exists(/databases/$(database)/documents/labsubs/$(request.auth.uid))
+          || get(/databases/$(database)/documents/labsubs/$(request.auth.uid)).data.blocked != true)
+        && get(/databases/$(database)/documents/labconf/app).data.on == true
+        && request.resource.data.amount == get(/databases/$(database)/documents/labconf/app).data.fee * request.resource.data.months;
+      allow update: if isAdmin() && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.done == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'by', 'done']);
       allow delete: if isAdmin();
     }
