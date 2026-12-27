@@ -1,1 +1,1 @@
-addEventListener('DOMContentLoaded',()=>{TVL.start();TVL.joinLink();TVL.acct.start()});
+addEventListener('DOMContentLoaded',()=>{TVL.start();TVL.acct.start();TVL.ready(()=>TVL.joinLink())});
