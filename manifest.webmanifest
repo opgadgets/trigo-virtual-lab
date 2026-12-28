@@ -1,7 +1,7 @@
 {
  "name": "Trigo Virtual Lab",
  "short_name": "Trigo Lab",
- "description": "বাংলায় কেমিস্ট্রি ও ফিজিক্সের ভার্চুয়াল ল্যাব",
+ "description": "বাংলায় কেমিস্ট্রি, ফিজিক্স ও বায়োলজির ভার্চুয়াল ল্যাব",
  "lang": "bn",
  "start_url": "./",
  "scope": "./",

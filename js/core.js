@@ -16,7 +16,7 @@ function N(x,d){
   if(d==null)d=2; if(Math.abs(x)<1e-300)return bd('0');
   const a=Math.abs(x);
   if(d>=2&&a<1&&a>=.001)d=Math.max(d,2-Math.floor(Math.log10(a)+1e-9));
-  if(a>=1e6||d>=2&&a<.001||a<Math.pow(10,-d)*0.95&&a<0.01){let e=Math.floor(Math.log10(a)),m=x/Math.pow(10,e);m=+m.toFixed(2);if(Math.abs(m)>=10){m/=10;e++}return bd(String(m).replace('-','−'))+'×'+bd('10')+sup(e)}
+  if(a>=1e6||d>=2&&a<.001||d>0&&a<Math.pow(10,-d)*0.95&&a<0.01){let e=Math.floor(Math.log10(a)),m=x/Math.pow(10,e);m=+m.toFixed(2);if(Math.abs(m)>=10){m/=10;e++}return bd(String(m).replace('-','−'))+'×'+bd('10')+sup(e)}
   let s=x.toFixed(d); if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,''); if(s==='-0')s='0';
   return bd(s.replace('-','−'));
 }
@@ -131,24 +131,25 @@ TVL.full=!0;const wq=[];TVL.ready=f=>TVL.full?f():wq.push(f);TVL.loaded=()=>{if(
 /* ---------- রাউটার ও হোম ---------- */
 const LV=[['SSC','SSC'],['HSC','HSC'],['HON','Honours'],['TOOL','টুলস']];
 const thumb=l=>{const e=h('span',{cls:'th'});if(l.noStage||l.noThumb)e.append(h('span',{cls:'ph',html:icon(l.ic)}));else{const m=h('img',{src:'img/t/'+l.id+'.webp',alt:'',loading:'lazy',decoding:'async',width:400,height:300});m.onerror=()=>m.replaceWith(h('span',{cls:'ph',html:icon(l.ic)}));e.append(m)}return e};
-const tile=(l,lv)=>{const t=thumb(l);if(l.nw)t.append(h('span',{cls:'nw'},'নতুন'));if(TVL.acct&&TVL.acct.locked(l))t.append(h('span',{cls:'lk',html:icon('lock','#fff')}));return h('a',{cls:'tile',href:'#/'+l.id},t,h('b',{},l.title),h('small',{},bd(l.ch&&l.ch[lv]||(l.sub==='phys'?'ফিজিক্স':l.sub==='both'?'কেমিস্ট্রি ও ফিজিক্স':'কেমিস্ট্রি'))))};
+const SN={phys:'ফিজিক্স',bio:'বায়োলজি',both:'কেমিস্ট্রি ও ফিজিক্স'},sn=l=>SN[l.sub]||'কেমিস্ট্রি';
+const tile=(l,lv)=>{const t=thumb(l);if(l.nb)t.append(h('span',{cls:'nw'},'নতুন'));if(TVL.acct&&TVL.acct.locked(l))t.append(h('span',{cls:'lk',html:icon('lock','#fff')}));return h('a',{cls:'tile',href:'#/'+l.id},t,h('b',{},l.title),h('small',{},bd((l.sub==='bio'&&l.ch&&l.ch[lv]?'বায়োলজি, ':'')+(l.ch&&l.ch[lv]||sn(l)))))};
 function home(host){
  const st={lv:store.get('lv','SSC'),sub:store.get('sub','all'),q:TVL._q||''},nd=s=>s.toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
  const hc=h('canvas',{'aria-label':'টেস্টটিউবে চাপলে বিক্রিয়া হয়'});
  const list=h('div'),tabs=h('div',{cls:'tabs',role:'tablist'}),sb=h('div',{cls:'subs'});
  const inp=h('input',{type:'search',placeholder:'কী দেখতে চাও? যেমন: যোজ্যতা, প্রাস','aria-label':'ল্যাব খুঁজুন',value:TVL._iq||'',oninput(){TVL._iq=inp.value;st.q=TVL._q=nd(inp.value.trim());ren()},onkeydown(e){if(e.key==='Enter'){inp.blur();list.scrollIntoView({behavior:'smooth'})}}});
- const nt=TVL.acct&&TVL.acct.note();if(nt)host.append(nt);host.append(h('div',{cls:'homewrap'},h('section',{cls:'hero'},h('div',{},h('h1',{},'ল্যাবটা এখন তোমার হাতে'),h('p',{},'কেমিক্যাল মেশাও, অঙ্কের মান বসাও, আর চোখের সামনে ঘটতে দেখো।'),h('label',{cls:'srch',html:icon('search')},inp)),hc),h('div',{cls:'lvl'},tabs,sb),list));
+ const nt=TVL.acct&&TVL.acct.note();if(nt)host.append(nt);host.append(h('div',{cls:'homewrap'},h('section',{cls:'hero'},h('div',{},h('h1',{},'ল্যাবটা এখন তোমার হাতে'),h('p',{},'কেমিক্যাল মেশাও, অঙ্কের মান বসাও, কোষের ভেতরে ঢোকো, আর চোখের সামনে ঘটতে দেখো।'),h('label',{cls:'srch',html:icon('search')},inp)),hc),h('div',{cls:'lvl'},tabs,sb),list));
  TVL.ready(()=>{if(hc.isConnected||!TVL._hr)TVL.hero&&TVL.hero(hc)});TVL._hr=1;TVL.findLab=()=>{scrollTo({top:0,behavior:'smooth'});inp.focus()};
  LV.forEach(([k,t])=>tabs.append(h('button',{role:'tab','data-k':k,onclick(){st.lv=k;store.set('lv',k);inp.value=TVL._iq=TVL._q=st.q='';ren()}},t)));
- [['all','সব'],['chem','কেমিস্ট্রি'],['phys','ফিজিক্স']].forEach(([k,t])=>sb.append(h('button',{'data-k':k,onclick(){st.sub=k;store.set('sub',k);ren()}},t)));
+ [['all','সব'],['chem','কেমিস্ট্রি'],['phys','ফিজিক্স'],['bio','বায়োলজি']].forEach(([k,t])=>sb.append(h('button',{'data-k':k,onclick(){st.sub=k;store.set('sub',k);ren()}},t)));
  function ren(){
   tabs.childNodes.forEach(b=>{const on=!st.q&&b.dataset.k===st.lv;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});sb.childNodes.forEach(b=>b.classList.toggle('on',b.dataset.k===st.sub));
   list.innerHTML='';const hay=l=>(l.title+' '+(l.desc||'')+' '+(l.tags||'')+' '+Object.values(l.ch||{}).join(' ')+' '+Object.values(l.g||{}).join(' '));
-  const ls=TVL.labs.filter(l=>(st.sub==='all'||l.sub===st.sub||l.sub==='both')&&(st.q?st.q.split(/\s+/).every(w=>nd(hay(l)).includes(w)):l.lv.includes(st.lv)));
-  const gs=new Map();ls.forEach(l=>{const g=st.q?(l.sub==='phys'?'ফিজিক্স':'কেমিস্ট্রি'):l.nw&&st.lv!=='HON'?TVL.HOT:(l.g&&l.g[st.lv])||(l.sub==='phys'?'ফিজিক্স':'কেমিস্ট্রি');if(!gs.has(g))gs.set(g,[]);gs.get(g).push(l)});
-  if(!ls.length)list.append(h('div',{cls:'box'},st.sub==='all'?'এই নামে কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা ওপরের ট্যাব থেকে বেছে নিন।':`শুধু ${st.sub==='chem'?'কেমিস্ট্রিতে':'ফিজিক্সে'} খোঁজা হয়েছে, কিছু পাওয়া যায়নি। "সব" বেছে আবার দেখুন।`));
+  const ls=TVL.labs.filter(l=>(st.sub==='all'||l.sub===st.sub||l.sub==='both'&&st.sub!=='bio')&&(st.q?st.q.split(/\s+/).every(w=>nd(hay(l)).includes(w)):l.lv.includes(st.lv)));
+  const gs=new Map();ls.forEach(l=>{const g=st.q?(l.sub==='both'?'কেমিস্ট্রি':sn(l)):l.nw&&st.lv!=='HON'?TVL.HOT:(l.g&&l.g[st.lv])||sn(l);if(!gs.has(g))gs.set(g,[]);gs.get(g).push(l)});
+  if(!ls.length)list.append(h('div',{cls:'box'},st.sub==='all'?'এই নামে কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা ওপরের ট্যাব থেকে বেছে নিন।':`শুধু ${{chem:'কেমিস্ট্রিতে',phys:'ফিজিক্সে',bio:'বায়োলজিতে'}[st.sub]} খোঁজা হয়েছে, কিছু পাওয়া যায়নি। "সব" বেছে আবার দেখুন।`));
   const rc=store.get('rec',[]).map(i=>TVL.labs.find(l=>l.id===i)).filter(Boolean);
-  const E=[...gs].sort((a,b)=>(b[0]===TVL.HOT)-(a[0]===TVL.HOT));
+  const wt=q=>q[0]===TVL.HOT?2:q[0]==='বায়োলজি'?1:0,E=[...gs].sort((a,b)=>wt(b)-wt(a));
   E.forEach(([g,a],i)=>{const hot=g===TVL.HOT;if(hot)a.sort((x,y)=>y.nw-x.nw);list.append(h('section',{cls:'grp'+(hot?' hot':'')},h('h2',{},bd(g),h('span',{},bd(a.length+'টি'))),h('div',{cls:hot?'rail':'tiles'},a.map(l=>tile(l,st.lv)))));if(i===0&&!st.q&&rc.length>1)list.append(h('section',{cls:'grp'},h('h2',{},'সম্প্রতি দেখা'),h('div',{cls:'rail rec'},rc.map(l=>tile(l,st.lv)))))});
  }
  ren();host.append(h('footer',{},'Trigo Academy, ১ নং গেট, ক্যান্টনমেন্ট, কুমিল্লা'));
@@ -170,7 +171,7 @@ TVL.start=()=>{
  const ib=(ic,t,f,c,o)=>h('button',{cls:'ib '+(c||''),title:t,'aria-label':t,onclick:f,...o},h('span',{html:icon(ic,'currentColor'),style:{display:'contents'}}),h('span',{},t));
  const more=()=>{const D=h('dialog',{cls:'sheet','aria-label':'আরও'}),r=(i,t,f)=>h('button',{cls:'ib',onclick(){D.close();f()}},h('span',{html:icon(i,'currentColor'),style:{display:'contents'}}),h('b',{},t));D.append(r('board','ক্লাস মোড (আঁকা, লেজার, টাইমার)',()=>TVL.classMode(true)),r('live','অনলাইন ক্লাস',()=>TVL.room.dialog()),r('calc','সংখ্যা: বাংলা বা ইংরেজি',()=>TVL.digits()),r('user','আমার অ্যাকাউন্ট',()=>go('me')),h('button',{cls:'btn',onclick:()=>D.close()},'বন্ধ করো'));D.addEventListener('close',()=>D.remove());document.body.append(D);D.showModal()};
  const lt=h('h1'),ld=h('small'),me=h('button',{cls:'ib',id:'mebtn','aria-label':'আমার অ্যাকাউন্ট',onclick:()=>go('me')});
- $('#app').append(h('header',{cls:'top'},ib('back','হোমে ফেরো',()=>go(''),'inl',{id:'backbtn'}),h('button',{cls:'home',onclick:()=>go(''),'aria-label':'হোম পাতা'},h('img',{cls:'logo',src:'img/logo.png',alt:''}),h('span',{},h('b',{},'Trigo Virtual Lab'),h('small',{},'কেমিস্ট্রি ও ফিজিক্সের বাংলা ল্যাব'))),h('div',{cls:'labt'},lt,ld),h('span',{cls:'sp'}),
+ $('#app').append(h('header',{cls:'top'},ib('back','হোমে ফেরো',()=>go(''),'inl',{id:'backbtn'}),h('button',{cls:'home',onclick:()=>go(''),'aria-label':'হোম পাতা'},h('img',{cls:'logo',src:'img/logo.png',alt:''}),h('span',{},h('b',{},'Trigo Virtual Lab'),h('small',{},'কেমিস্ট্রি, ফিজিক্স ও বায়োলজির বাংলা ল্যাব'))),h('div',{cls:'labt'},lt,ld),h('span',{cls:'sp'}),
   ib('camera','ক্যামেরা',()=>TVL.cam.open(),'inl cambtn'),ib('expand','বড় করো',()=>full(true),'inl fullb fullbtn'),ib('more','আরও',more,'inl mob',{id:'morebtn'}),ib('board','ক্লাস মোড',()=>TVL.classMode(true),'',{id:'clsbtn'}),h('button',{cls:'hb',id:'roombtn',onclick:()=>TVL.room.dialog()},'অনলাইন ক্লাস'),me),
   h('main',{id:'view',style:{flex:1,display:'flex',flexDirection:'column'}}),
   h('nav',{cls:'dock','aria-label':'মূল মেনু'},[['home','হোম',()=>{if(location.hash.length>2)go('');else scrollTo({top:0,behavior:'smooth'})}],['search','খোঁজো',()=>{if(location.hash.length>2){go('');setTimeout(()=>TVL.findLab&&TVL.findLab(),350)}else TVL.findLab()}],['live','ক্লাস',()=>TVL.room.dialog()],['user','আমি',()=>go('me')]].map(([i,t,f])=>h('button',{'data-i':i,onclick:f},h('span',{html:icon(i,'currentColor'),style:{display:'contents'}}),t))));

@@ -1,5 +1,5 @@
 /* অফলাইনে চালানোর জন্য: আগে জমা ফাইল দেখায়, পেছনে নতুন সংস্করণ আনে */
-const V='tvl-0924ec4eeb',F=["./", "index.html", "manifest.webmanifest", "app/s.css", "app/a.js", "app/b.js", "fonts/anek-bn.woff2", "fonts/anek-lat.woff2", "fonts/hs-bengali-400.woff2", "fonts/hs-bengali-600.woff2", "fonts/hs-bengali-700.woff2", "fonts/hs-latin-400.woff2", "fonts/hs-latin-600.woff2", "fonts/hs-latin-700.woff2", "img/icon-192.png", "img/icon-512.png", "img/logo.png"];
+const V='tvl-b3aa54ff26',F=["./", "index.html", "manifest.webmanifest", "app/s.css", "app/a.js", "app/b.js", "fonts/anek-bn.woff2", "fonts/anek-lat.woff2", "fonts/hs-bengali-400.woff2", "fonts/hs-bengali-600.woff2", "fonts/hs-bengali-700.woff2", "fonts/hs-latin-400.woff2", "fonts/hs-latin-600.woff2", "fonts/hs-latin-700.woff2", "img/icon-192.png", "img/icon-512.png", "img/logo.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tvl-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;
